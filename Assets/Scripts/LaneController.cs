@@ -67,18 +67,8 @@ public class LaneController : MonoBehaviour
 
     public void CurrentLaneOnSpawn()
     {
-        if(transform.position.x <= lanePositionsX[0])
-        {
-            currentLane = -1; // Faixa Esquerda
-        }
-        else if(transform.position.x >= lanePositionsX[1] )
-        {
-            currentLane = 0; // Faixa Centro
-        }
-        else
-        {
-            currentLane = 1; // Faixa Direita
-        }
+        int estimatedLane = Mathf.RoundToInt((transform.position.x - centerLaneX) / laneWidth);
+        currentLane = Mathf.Clamp(estimatedLane, -1, 1);
     }
 
     // Getters úteis para animações ou lógica externa

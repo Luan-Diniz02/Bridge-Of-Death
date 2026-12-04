@@ -40,7 +40,7 @@ public class SpawnManager : MonoBehaviour
         float spawnX = xPosition[Random.Range(0, xPosition.Length)];
         Vector3 spawnPosition = new(spawnX, yPosition, spawnZ);
         int i = Random.Range(0, objectPrefab.Length);
-        Instantiate(objectPrefab[Random.Range(0, objectPrefab.Length)], spawnPosition, Quaternion.identity);
+        Instantiate(objectPrefab[i], spawnPosition, Quaternion.identity);
     }
 
     private IEnumerator SpawnRoutine()

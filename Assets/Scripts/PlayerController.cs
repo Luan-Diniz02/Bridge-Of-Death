@@ -223,23 +223,6 @@ public class PlayerController : MonoBehaviour
         isInvincible = false;
     }
 
-    private IEnumerator increaseSpeedOverTime(float amount, float duration)
-    {
-        float elapsed = 0f;
-        float initialSpeed = speed;
-        float targetSpeed = initialSpeed + amount;
-
-        while (elapsed < duration)
-        {
-            speed = Mathf.Lerp(initialSpeed, targetSpeed, elapsed / duration);
-            elapsed += Time.deltaTime;
-            yield return null;
-        }
-        speed = targetSpeed;
-    }
-
-    
-
     public void DisableInput() {
         if (playerInput != null) playerInput.DeactivateInput();
     }

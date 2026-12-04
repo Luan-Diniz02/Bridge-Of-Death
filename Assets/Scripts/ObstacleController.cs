@@ -26,13 +26,15 @@ public class ObstacleController : MonoBehaviour
     {
         playerController.DamagePlayer();
         // Desativa visual mas mantém objeto ativo para o som terminar
-        GetComponent<Renderer>().enabled = false;
-        GetComponent<Collider>().enabled = false;
+        if (GetComponent<Renderer>() != null) GetComponent<Renderer>().enabled = false;
+        if (GetComponent<Collider>() != null) GetComponent<Collider>().enabled = false;
 
         if (audioSource != null && hitSound != null)
         {
             audioSource.PlayOneShot(hitSound);
         }
-        Destroy(gameObject, hitSound.length);
+
+        float soundLength = hitSound != null ? hitSound.length : 0f;
+        Destroy(gameObject, soundLength);
     }
 }

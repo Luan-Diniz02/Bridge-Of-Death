@@ -102,7 +102,7 @@ public class VideoSettingsManager : MonoBehaviour, ISettingsManager
             
             // Se não existe ou tem refresh rate maior, atualizar
             if (!uniqueResolutions.ContainsKey(key) || 
-                resolutions[i].refreshRate > uniqueResolutions[key].refreshRate)
+                resolutions[i].refreshRateRatio.value > uniqueResolutions[key].refreshRateRatio.value)
             {
                 uniqueResolutions[key] = resolutions[i];
             }
