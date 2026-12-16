@@ -1125,7 +1125,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: Single Player
+          m_StringArgument: Multiplayer
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &146715328
@@ -1808,17 +1808,23 @@ MonoBehaviour:
   - {fileID: 1592618000}
   winnerTitleText: {fileID: 1167681246675882389}
   subtitleReasonText: {fileID: 0}
+  p1HeaderText: {fileID: 532373225}
   p1DistanceText: {fileID: 3099481288615196995}
   p1CoinsText: {fileID: 1890601722}
   p1EnemiesText: {fileID: 4142894039387482646}
   p1LivesText: {fileID: 5548306290325131256}
   p1TotalRewardText: {fileID: 7166731977147075793}
+  p2HeaderText: {fileID: 905573322}
   p2DistanceText: {fileID: 396475460}
   p2CoinsText: {fileID: 1156580673}
   p2EnemiesText: {fileID: 944133436}
   p2LivesText: {fileID: 176898128}
   p2TotalRewardText: {fileID: 572836292}
   allDeadResultDelay: 3
+  creditOnlyWinnerCoins: 0
+  winnerHeaderColor: {r: 0.3, g: 0.87, b: 0.5, a: 1}
+  eliminatedHeaderColor: {r: 0.97, g: 0.44, b: 0.44, a: 1}
+  neutralHeaderColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &221751053
 GameObject:
   m_ObjectHideFlags: 0
@@ -13149,7 +13155,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: Single Player
+          m_StringArgument: Multiplayer
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1695638411
