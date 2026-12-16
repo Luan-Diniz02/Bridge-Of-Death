@@ -12,11 +12,14 @@
 </p>
 
 ## 📖 Sobre o Projeto
-**Bridge of Death** é um jogo 3D de sobrevivência e percurso (*runner* em 3 faixas) para desktop (Windows e Linux). O jogador é desafiado a atravessar a tensa **Ponte São Félix** até a **Nova Marabá**, sobrevivendo a um surto viral no ano de 2026 ao longo de um trajeto de **2,1 km**. O foco central é a gestão de recursos, reflexos rápidos para desvio de obstáculos e sobrevivência progressiva.
+**Bridge of Death** é um jogo 3D de sobrevivência e percurso (*runner* em 3 faixas) para desktop (Windows e Linux), com suporte a **Single Player** e **Multijogador Local (Split-Screen Vertical)**. O jogador é desafiado a atravessar a tensa **Ponte São Félix** até a **Nova Marabá**, sobrevivendo a um surto viral no ano de 2026 ao longo de um trajeto de **2,1 km**. O foco central é a gestão de recursos, reflexos rápidos para desvio de obstáculos e sobrevivência progressiva.
 
 ## 🎮 Jogabilidade e Mecânicas
 O objetivo principal é alcançar o final do percurso gerenciando vida, power-ups e velocidade crescente.
 
+* **Modos de Jogo:**
+  * **Single Player:** Corrida individual pela ponte buscando completar o trajeto e acumular moedas para a Loja.
+  * **Multijogador Local (Split-Screen Competitivo):** Dois jogadores disputam simultaneamente em tela dividida verticalmente, cada um em um sentido paralelo da ponte com spawns aleatórios e independentes, HUD própria (vida, moedas e barras de power-ups) e seleção individual de personagem para o Jogador 2. Vence quem cruzar a linha de chegada primeiro; se um jogador for eliminado, o outro continua correndo, e caso ambos morram, vence quem percorreu a maior distância (desempate por pontuação).
 * **Movimentação em 3 Faixas e Aceleração Progressiva:** O personagem corre continuamente pela ponte com aumento gradual de velocidade ao longo do tempo, alternando entre 3 faixas, pulando e deslizando.
 * **Inimigos e Obstáculos:**
   * **Zumbis:** Inimigos que alternam de faixa de forma aleatória, pulam obstáculos e causam dano por contato.
@@ -42,22 +45,22 @@ O objetivo principal é alcançar o final do percurso gerenciando vida, power-up
 
 ## ⌨️ Controles
 
-| Ação | Tecla (Jogador 1) |
-| :--- | :--- |
-| **Mover para a esquerda** | `A` |
-| **Mover para a direita** | `D` |
-| **Pular** | `W` |
-| **Deslizar** | `S` |
+| Ação | Jogador 1 | Jogador 2 (Split-Screen) |
+| :--- | :--- | :--- |
+| **Mover para a esquerda** | `A` ou Gamepad 1 (`Stick` / `D-Pad`) | `←` ou Gamepad 2 (`Stick` / `D-Pad`) |
+| **Mover para a direita** | `D` ou Gamepad 1 (`Stick` / `D-Pad`) | `→` ou Gamepad 2 (`Stick` / `D-Pad`) |
+| **Pular** | `W` ou Gamepad 1 (`↑`) | `↑` ou Gamepad 2 (`↑`) |
+| **Deslizar** | `S` ou Gamepad 1 (`↓`) | `↓` ou Gamepad 2 (`↓`) |
 
-> *Nota: O mapa de ações (`Player_Input.inputactions`) já possui mapeamento preparado para um segundo jogador nas setas direcionais (`←`, `→`, `↑`, `↓`) visando suporte futuro a modo multiplayer local.*
+> *Nota: Ambos os jogadores podem jogar simultaneamente no mesmo teclado (`WASD` + Setas). Caso apenas 1 Gamepad esteja conectado, o Jogador 2 pode utilizá-lo automaticamente junto das setas direcionais.*
 
 ## 🛠️ Arquitetura Técnica e Tecnologias
 Este projeto foi desenvolvido do zero na **Unity (`6000.3.25f1`)** utilizando **C#**, aplicando princípios **SOLID** e padrão de *Managers* para manter o código modular e extensível.
 
 ### 📦 Stack e Recursos da Engine
 * **Universal Render Pipeline (URP 17.3.0):** Renderização 3D otimizada com pós-processamento e materiais customizados.
-* **Unity Input System (`1.20.0`):** Leitura de controles via *Input Actions* (`Player_Input.inputactions`).
-* **Cinemachine (`3.1.4`):** Controle suave de câmera em terceira pessoa e transição automática para câmera de morte (`ActivateDeathCamera`).
+* **Unity Input System (`1.20.0`):** Leitura de controles via *Input Actions* (`Player_Input.inputactions`), com instâncias isoladas por jogador em Split-Screen para permitir uso simultâneo do mesmo teclado e Gamepads sem conflito.
+* **Cinemachine (`3.1.4`):** Controle suave de câmera em terceira pessoa, câmera de morte (`ActivateDeathCamera`) e suporte a Split-Screen Vertical com `OutputChannels` (`Channel01` e `Channel02`) independentes.
 * **TextMeshPro & UGUI:** Menus responsivos, loja de personagens, HUD de vida, moedas, distância percorrida (`DistanceView`), barras temporizadoras de power-ups (`BarManager`) e tela de estatísticas.
 * **AudioMixer (`MainAudioMixer.mixer`):** Controle independente de volume para efeitos sonoros e trilha sonora, alternando automaticamente entre música do Menu e do *Gameplay* e silenciando efeitos sonoros em pausas/menus.
 
@@ -68,16 +71,16 @@ Este projeto foi desenvolvido do zero na **Unity (`6000.3.25f1`)** utilizando **
 
 ### ⚙️ Lógica e Scripts Principais (`Assets/Scripts/`)
 * **Jogabilidade e Entidades:**
-  * `PlayerController.cs`, `LaneController.cs` e `PlayerManager.cs`: Movimentação em faixas, pulo, aceleração progressiva, gerenciamento de vida/invencibilidade, corrotinas de power-ups e *spawn* do personagem selecionado.
-  * `EnemyController.cs` e `ObstacleController.cs`: IA de troca aleatória de faixas, salto sobre obstáculos, ataque ao jogador, *knockback* ao ser derrotado com escudo e colisão com barricadas.
-  * `SpawnManager.cs`: Geração procedural periódica de elementos ao longo da pista.
-  * `Collectibles.cs`: Interação otimizada por gatilhos (`OnTriggerEnter` verificando a tag `"Player"`), aplicando efeitos de moeda, cura, escudo e velocidade sem colisões físicas rígidas.
-* **Câmera, UI e Estado do Jogo:**
-  * `CameraManager.cs` e `CameraController.cs`: Vinculação automática das câmeras Cinemachine ao jogador e câmera de morte.
-  * `UIManager.cs`, `BarManager.cs` e `DistanceView.cs`: Injeção das barras temporizadoras de power-ups e cálculo da distância percorrida em tempo real.
-  * `LevelCompleted.cs`: Controle global das telas de fim de fase e *Game Over*, cálculo de recompensas e registro de moedas.
-* **Economia e Loja:**
-  * `CurrencyManager.cs`, `CoinManager.cs`, `SimpleStoreManager.cs`, `SimpleStoreCharacter.cs` e `CharacterSelection.cs`: Gestão de moedas na partida, saldo persistente, compra/seleção de personagens e transferência do personagem escolhido entre cenas.
+  * `PlayerController.cs`, `LaneController.cs` e `PlayerManager.cs`: Movimentação em faixas com centro configurável por pista (`SetCenterLaneX`), pulo, aceleração progressiva, vida/estatísticas individuais por jogador, corrotinas de power-ups, *spawn* dos personagens selecionados e pareamento de input para 1 ou 2 jogadores.
+  * `EnemyController.cs` e `ObstacleController.cs`: IA de troca aleatória de faixas restrita à própria pista, salto sobre obstáculos, detecção direta por `PlayerController`, *knockback* ao ser derrotado com escudo e contabilização individual de abates.
+  * `SpawnManager.cs`: Geração procedural periódica e independente por pista, configurando automaticamente o centro de faixa dos inimigos spawnados.
+  * `Collectibles.cs`: Interação otimizada por gatilhos (`OnTriggerEnter` via `TryGetComponent<PlayerController>`), creditando moedas e aplicando cura, escudo e velocidade diretamente no jogador que coletou.
+* **Câmera, UI e Estado da Partida:**
+  * `CameraManager.cs` e `CameraController.cs`: Vinculação automática das câmeras Cinemachine para Single Player ou Split-Screen Vertical (viewports `0..0.5` e `0.5..1` com `Channel01`/`Channel02` e desativação do `AudioListener` duplicado).
+  * `UIManager.cs`, `BarManager.cs`, `CoinManager.cs`, `HealthBarController.cs` e `DistanceView.cs`: Vinculação individual por jogador das barras de power-ups, corações de vida, moedas, distância percorrida e avisos de eliminação.
+  * `LevelCompleted.cs`, `MultiplayerMatchManager.cs` e `FinishLineTrigger.cs`: Controle de fim de fase/Game Over (Single Player) e regras competitivas de chegada, eliminação, desempate por distância, destaque visual do vencedor e placar comparativo (Multiplayer).
+* **Economia, Loja e Seleção de Modo:**
+  * `CurrencyManager.cs`, `SimpleStoreManager.cs`, `SimpleStoreCharacter.cs`, `CharacterSelection.cs`, `PlayerSelectionMenu.cs` e `GameSettings.cs`: Saldo persistente, compra/seleção de personagens, reuso da loja para escolha do Jogador 2 (`ESCOLHER P2`) e transição entre `Menu.unity`, `Single Player.unity` e `Multiplayer.unity`.
 * **Menus e Configurações (`Assets/Scripts/Settings/`):**
   * `MenuManager.cs`, `ISettingsManager.cs`, `AudioSettingsManager.cs`, `VideoSettingsManager.cs` e `SettingsDataManager.cs`: Navegação entre menus (Jogar, Loja, Configurações, Créditos e Sair) e persistência de áudio, tela cheia, resolução dinâmica e contador de FPS.
 
