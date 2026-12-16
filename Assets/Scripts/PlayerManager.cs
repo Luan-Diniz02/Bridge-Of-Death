@@ -14,6 +14,9 @@ public class PlayerManager : MonoBehaviour
     [Header("Spawn Configuration")]
     [SerializeField] private Transform[] spawnPoints; // Pontos de spawn para cada player
     [SerializeField] private bool spawnOnStart = true;
+
+    [Header("Input Configuration (Multiplayer)")]
+    [SerializeField] private InputActionAsset inputActionsAsset; // Opcional: usa o do PlayerInput se vazio
     
     [Header("Player Prefabs")]
     [SerializeField] private GameObject defaultPlayerPrefab; // Prefab padrão se não houver loja
@@ -100,16 +103,18 @@ public class PlayerManager : MonoBehaviour
         Transform spawnPoint = spawnPoints[playerIndex];
         GameObject player = Instantiate(playerPrefab, spawnPoint.position, spawnPoint.rotation);
         
-        // Configura identificação
+        // Configura identificação (mantém tag "Player" para ambos, diferenciando por PlayerIndex e nome)
         player.name = $"Player{playerIndex + 1}";
-        player.tag = playerIndex == 0 ? "Player" : $"Player{playerIndex + 1}";
-        
+        player.tag = "Player";
+
         // Adiciona às listas
         playerGameObjects.Add(player);
-        
+
         PlayerController controller = player.GetComponent<PlayerController>();
         if (controller != null)
         {
+            bool isMultiplayer = GameSettings.Instance != null && GameSettings.Instance.IsTwoPlayerMode;
+            controller.Initialize(playerIndex, spawnPoint.position.x, isMultiplayer);
             playerControllers.Add(controller);
             ConfigurePlayerInput(controller, playerIndex);
         }
@@ -221,16 +226,39 @@ public class PlayerManager : MonoBehaviour
     }
     
     /// <summary>
-    /// Configura o input do player (teclado vs gamepad)
+    /// Configura o input do player (mesmo teclado WASD/Setas + Gamepad opcional em Split-Screen)
     /// </summary>
     private void ConfigurePlayerInput(PlayerController controller, int playerIndex)
     {
+        bool isMultiplayer = GameSettings.Instance != null && GameSettings.Instance.IsTwoPlayerMode;
+        if (!isMultiplayer) return;
+
         PlayerInput playerInput = controller.GetComponent<PlayerInput>();
-        if (playerInput == null) return;
-        
-        // Player 1 = Keyboard/Mouse, Player 2 = Gamepad
-        // Unity Input System gerencia isso automaticamente se configurado corretamente
-        // Você pode adicionar lógica específica aqui se necessário
+        InputActionAsset assetToUse = inputActionsAsset != null
+            ? inputActionsAsset
+            : (playerInput != null ? playerInput.actions : null);
+
+        if (assetToUse == null)
+        {
+            Debug.LogWarning($"PlayerManager: InputActionAsset não encontrado para Player {playerIndex + 1}.");
+            return;
+        }
+
+        string mapName = playerIndex == 0 ? "Player 1" : "Player 2";
+        InputDevice assignedGamepad = null;
+
+        int gamepadCount = Gamepad.all.Count;
+        if (gamepadCount >= 2)
+        {
+            assignedGamepad = playerIndex < gamepadCount ? Gamepad.all[playerIndex] : null;
+        }
+        else if (gamepadCount == 1 && playerIndex == 1)
+        {
+            // Se houver apenas 1 controle conectado, permite que o P2 use Setas ou o Gamepad
+            assignedGamepad = Gamepad.all[0];
+        }
+
+        controller.ConfigureMultiplayerInput(assetToUse, mapName, assignedGamepad);
     }
     
     /// <summary>
