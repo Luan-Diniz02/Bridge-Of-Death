@@ -389,18 +389,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 42531370}
   m_CullTransparentMesh: 1
---- !u!114 &51742926 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7166731977317411243, guid: 6d485babe799c684daae926ab6d83d10,
-    type: 3}
-  m_PrefabInstance: {fileID: 2032609389}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1001 &58426750
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1979,7 +1967,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 202781673}
-  - component: {fileID: 202781674}
   - component: {fileID: 202781675}
   m_Layer: 0
   m_Name: Level Manager
@@ -2003,30 +1990,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &202781674
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 202781672}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3f3aa1a5d3e85a842b23790431d15c61, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LevelCompleted
-  coinManager: {fileID: 1329685738}
-  coinsCollectedText: {fileID: 2032609393}
-  livesRemainingText: {fileID: 2032609392}
-  enemiesDefeatedText: {fileID: 2032609391}
-  totalCoinsText: {fileID: 51742926}
-  titleText: {fileID: 1984701503}
-  levelCompletedPanel: {fileID: 2032609394}
-  OtherUI:
-  - {fileID: 273723806}
-  - {fileID: 1976090342}
-  - {fileID: 1976090341}
-  menuManager: {fileID: 728827625}
 --- !u!114 &202781675
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2044,6 +2007,7 @@ MonoBehaviour:
   uiToHideOnFinish:
   - {fileID: 34331189}
   - {fileID: 1592618000}
+  - {fileID: 1621769801}
   winnerTitleText: {fileID: 1167681246675882389}
   subtitleReasonText: {fileID: 0}
   p1HeaderText: {fileID: 532373225}
@@ -10035,7 +9999,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4d75f03b1c941349b33992acf5ac400, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FinishLineTrigger
-  singlePlayerLevelCompleted: {fileID: 202781674}
+  singlePlayerLevelCompleted: {fileID: 0}
 --- !u!82 &894887065
 AudioSource:
   m_ObjectHideFlags: 0
@@ -12101,7 +12065,7 @@ MonoBehaviour:
   player1HudPanel: {fileID: 34331190}
   player2HudPanel: {fileID: 1592618000}
   splitDividerLine: {fileID: 1621769801}
-  singlePlayerLevelCompleted: {fileID: 202781674}
+  singlePlayerLevelCompleted: {fileID: 0}
   multiplayerMatchManager: {fileID: 202781675}
   track1SpawnersRoot: {fileID: 1596448668}
   track2SpawnersRoot: {fileID: 545090399}
@@ -18070,7 +18034,7 @@ PrefabInstance:
     - target: {fileID: 8429390652386634773, guid: 753d84635d26718478e3e704e0e64464,
         type: 3}
       propertyPath: m_Name
-      value: Canvas_Menu (1)
+      value: Canvas_MainMenu
       objectReference: {fileID: 0}
     - target: {fileID: 8498676455216183258, guid: 753d84635d26718478e3e704e0e64464,
         type: 3}
@@ -19678,7 +19642,7 @@ PrefabInstance:
     - target: {fileID: 8429390652386634773, guid: 753d84635d26718478e3e704e0e64464,
         type: 3}
       propertyPath: m_Name
-      value: Canvas_Menu
+      value: Canvas_PauseMenu
       objectReference: {fileID: 0}
     - target: {fileID: 8429390652386634773, guid: 753d84635d26718478e3e704e0e64464,
         type: 3}
@@ -19717,12 +19681,6 @@ PrefabInstance:
       addedObject: {fileID: 1757413459}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 753d84635d26718478e3e704e0e64464, type: 3}
---- !u!1 &1976090341 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3203722318300493237, guid: 753d84635d26718478e3e704e0e64464,
-    type: 3}
-  m_PrefabInstance: {fileID: 1976090340}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1976090342 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8498676455216183258, guid: 753d84635d26718478e3e704e0e64464,
@@ -19905,19 +19863,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4d75f03b1c941349b33992acf5ac400, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FinishLineTrigger
-  singlePlayerLevelCompleted: {fileID: 202781674}
---- !u!114 &1984701503 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1167681246443566319, guid: 6d485babe799c684daae926ab6d83d10,
-    type: 3}
-  m_PrefabInstance: {fileID: 2032609389}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  singlePlayerLevelCompleted: {fileID: 0}
 --- !u!1 &2010662309
 GameObject:
   m_ObjectHideFlags: 0
@@ -20167,48 +20113,6 @@ PrefabInstance:
 --- !u!224 &2032609390 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2590936000379075271, guid: 6d485babe799c684daae926ab6d83d10,
-    type: 3}
-  m_PrefabInstance: {fileID: 2032609389}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2032609391 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4142894039422799724, guid: 6d485babe799c684daae926ab6d83d10,
-    type: 3}
-  m_PrefabInstance: {fileID: 2032609389}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &2032609392 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5548306290490616450, guid: 6d485babe799c684daae926ab6d83d10,
-    type: 3}
-  m_PrefabInstance: {fileID: 2032609389}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &2032609393 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3099481288512887865, guid: 6d485babe799c684daae926ab6d83d10,
-    type: 3}
-  m_PrefabInstance: {fileID: 2032609389}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!1 &2032609394 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1557522104856967265, guid: 6d485babe799c684daae926ab6d83d10,
     type: 3}
   m_PrefabInstance: {fileID: 2032609389}
   m_PrefabAsset: {fileID: 0}
@@ -21932,7 +21836,7 @@ PrefabInstance:
         type: 3}
       propertyPath: onEnemyDeath.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 202781674}
+      objectReference: {fileID: 0}
     - target: {fileID: 6126414975681019049, guid: 3073afd28b7a96e439cb9e5b59804290,
         type: 3}
       propertyPath: onEnemyDeath.m_PersistentCalls.m_Calls.Array.data[0].m_CallState

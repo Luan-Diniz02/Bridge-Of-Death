@@ -243,7 +243,24 @@ public class MenuManager : MonoBehaviour
 
     public void LoadScene(string sceneName)
     {
+        Time.timeScale = 1f;
+
+        // Na cena unificada (Game.unity), intercepta Return ("Menu") e Try Again ("Single Player"/"Multiplayer")
+        if (GameFlowManager.Instance != null)
+        {
+            if (sceneName == "Menu")
+            {
+                GameFlowManager.Instance.ReturnToMenu();
+                return;
+            }
+
+            if (sceneName == "Single Player" || sceneName == "Multiplayer")
+            {
+                GameFlowManager.Instance.RestartCurrentMatch();
+                return;
+            }
+        }
+
         UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
-        Time.timeScale = 1;
     }
 }
