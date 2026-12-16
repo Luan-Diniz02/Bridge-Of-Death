@@ -38,14 +38,9 @@ public class Collectibles : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
+        if (other.TryGetComponent(out PlayerController player))
         {
-            PlayerController player = other.GetComponent<PlayerController>();
-
-            if (player != null)
-            {
-                ApplyEffect(player);
-            }
+            ApplyEffect(player);
 
             if (audioSource != null && collectSound != null)
             {
@@ -74,7 +69,8 @@ public class Collectibles : MonoBehaviour
         switch (collectibleType)
         {
             case CollectibleType.Coin:
-                Debug.Log("Coletou 1 moeda!");
+                player.AddCoins(1);
+                Debug.Log($"Player {player.PlayerIndex + 1} coletou 1 moeda!");
                 break;
                 
             case CollectibleType.SpeedBoost:

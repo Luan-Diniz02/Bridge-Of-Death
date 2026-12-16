@@ -157,15 +157,15 @@ public class EnemyController : MonoBehaviour
         // Se já estiver morto, ignora colisões
         if (isDead) return;
 
-        if (other.CompareTag("Player"))
+        if (other.TryGetComponent(out PlayerController hitPlayer))
         {
-            if(playerController != null && !playerController.getIsShield())
+            if (!hitPlayer.getIsShield())
             {
-                TriggerEnemyAttack();
+                TriggerEnemyAttack(hitPlayer);
             }
             else
             {
-                Dead();
+                Dead(hitPlayer);
             }
         }
         else if (other.CompareTag("Obstacle"))
@@ -174,34 +174,35 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    private void TriggerEnemyAttack()
+    private void TriggerEnemyAttack(PlayerController targetPlayer)
     {
-        Debug.Log("Enemy collided with Player!");   
-        audioSource.PlayOneShot(attackSound);
-        enemyAnimator.SetFloat("Speed", 0f);         
+        Debug.Log($"Enemy collided with Player {targetPlayer.PlayerIndex + 1}!");
+        if (audioSource != null && attackSound != null) audioSource.PlayOneShot(attackSound);
+        enemyAnimator.SetFloat("Speed", 0f);
         enemyAnimator.SetTrigger("Attack");
-        playerController.DamagePlayer();
-        enemyCollider.enabled = false;
-        
+        targetPlayer.DamagePlayer();
+        if (enemyCollider != null) enemyCollider.enabled = false;
+
         speedEnemy = 0f;
     }
 
-    private void Dead()
+    private void Dead(PlayerController killer = null)
     {
-        if (isDead) return; 
+        if (isDead) return;
 
-        isDead = true; 
+        isDead = true;
+        killer?.AddEnemyDefeated(1);
         onEnemyDeath?.Invoke();
         Debug.Log("Enemy killed by shield!");
-        
+
         speedEnemy = 0f;
         enemyAnimator.SetBool("Dead", true);
-        audioSource.PlayOneShot(deathSound);
-        
+        if (audioSource != null && deathSound != null) audioSource.PlayOneShot(deathSound);
+
         if (enemyCollider != null) enemyCollider.enabled = false;
-        
+
         ApplyKnockback();
-        
+
         Destroy(gameObject, 2f);
     }
 

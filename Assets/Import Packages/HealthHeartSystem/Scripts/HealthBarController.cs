@@ -13,67 +13,127 @@ public class HealthBarController : MonoBehaviour
     public Transform heartsParent;
     public GameObject heartContainerPrefab;
 
+    private PlayerController boundPlayer;
+    private bool boundToGlobalStats = false;
+
     private void Start()
     {
-        // Should I use lists? Maybe :)
-        heartContainers = new GameObject[(int)PlayerStats.Instance.MaxTotalHealth];
-        heartFills = new Image[(int)PlayerStats.Instance.MaxTotalHealth];
+        if (boundPlayer != null) return;
 
-        PlayerStats.Instance.onHealthChangedCallback += UpdateHeartsHUD;
-        InstantiateHeartContainers();
-        UpdateHeartsHUD();
-    }
-
-    public void UpdateHeartsHUD()
-    {
-        SetHeartContainers();
-        SetFilledHearts();
-    }
-
-    void SetHeartContainers()
-    {
-        for (int i = 0; i < heartContainers.Length; i++)
+        if (PlayerStats.Instance != null)
         {
-            if (i < PlayerStats.Instance.MaxHealth)
-            {
-                heartContainers[i].SetActive(true);
-            }
-            else
-            {
-                heartContainers[i].SetActive(false);
-            }
+            int maxTotal = (int)PlayerStats.Instance.MaxTotalHealth;
+            RebuildContainers(maxTotal);
+            PlayerStats.Instance.onHealthChangedCallback += UpdateHeartsHUD;
+            boundToGlobalStats = true;
+            UpdateHeartsHUD();
         }
     }
 
-    void SetFilledHearts()
+    private void OnDestroy()
     {
-        for (int i = 0; i < heartFills.Length; i++)
+        if (boundToGlobalStats && PlayerStats.Instance != null)
         {
-            if (i < PlayerStats.Instance.Health)
-            {
-                heartFills[i].fillAmount = 1;
-            }
-            else
-            {
-                heartFills[i].fillAmount = 0;
-            }
+            PlayerStats.Instance.onHealthChangedCallback -= UpdateHeartsHUD;
         }
 
-        if (PlayerStats.Instance.Health % 1 != 0)
+        if (boundPlayer != null)
         {
-            int lastPos = Mathf.FloorToInt(PlayerStats.Instance.Health);
-            heartFills[lastPos].fillAmount = PlayerStats.Instance.Health % 1;
+            boundPlayer.OnHealthChanged -= HandlePlayerHealthChanged;
         }
     }
 
-    void InstantiateHeartContainers()
+    /// <summary>
+    /// Vincula esta barra de corações a um PlayerController específico (modo Multiplayer).
+    /// </summary>
+    public void BindToPlayer(PlayerController player)
     {
-        for (int i = 0; i < PlayerStats.Instance.MaxTotalHealth; i++)
+        if (player == null) return;
+
+        if (boundToGlobalStats && PlayerStats.Instance != null)
+        {
+            PlayerStats.Instance.onHealthChangedCallback -= UpdateHeartsHUD;
+            boundToGlobalStats = false;
+        }
+
+        if (boundPlayer != null)
+        {
+            boundPlayer.OnHealthChanged -= HandlePlayerHealthChanged;
+        }
+
+        boundPlayer = player;
+        boundPlayer.OnHealthChanged += HandlePlayerHealthChanged;
+
+        RebuildContainers(boundPlayer.GetMaxHealth());
+        UpdateHeartsFromValues(boundPlayer.GetCurrentHealth(), boundPlayer.GetMaxHealth());
+    }
+
+    private void HandlePlayerHealthChanged(PlayerController player, int currentHealth, int maxHealth)
+    {
+        if (heartContainers == null || heartContainers.Length < maxHealth)
+        {
+            RebuildContainers(maxHealth);
+        }
+        UpdateHeartsFromValues(currentHealth, maxHealth);
+    }
+
+    private void RebuildContainers(int total)
+    {
+        if (heartsParent == null || heartContainerPrefab == null) return;
+
+        if (heartContainers != null)
+        {
+            for (int i = 0; i < heartContainers.Length; i++)
+            {
+                if (heartContainers[i] != null) Destroy(heartContainers[i]);
+            }
+        }
+
+        heartContainers = new GameObject[total];
+        heartFills = new Image[total];
+
+        for (int i = 0; i < total; i++)
         {
             GameObject temp = Instantiate(heartContainerPrefab);
             temp.transform.SetParent(heartsParent, false);
             heartContainers[i] = temp;
             heartFills[i] = temp.transform.Find("HeartFill").GetComponent<Image>();
+        }
+    }
+
+    public void UpdateHeartsHUD()
+    {
+        if (boundPlayer != null)
+        {
+            UpdateHeartsFromValues(boundPlayer.GetCurrentHealth(), boundPlayer.GetMaxHealth());
+            return;
+        }
+
+        if (PlayerStats.Instance == null || heartContainers == null) return;
+        UpdateHeartsFromValues(PlayerStats.Instance.Health, PlayerStats.Instance.MaxHealth);
+    }
+
+    private void UpdateHeartsFromValues(float currentHealth, float maxHealth)
+    {
+        if (heartContainers == null || heartFills == null) return;
+
+        for (int i = 0; i < heartContainers.Length; i++)
+        {
+            heartContainers[i].SetActive(i < maxHealth);
+        }
+
+        for (int i = 0; i < heartFills.Length; i++)
+        {
+            heartFills[i].fillAmount = i < currentHealth ? 1f : 0f;
+        }
+
+        if (currentHealth % 1 != 0)
+        {
+            int lastPos = Mathf.FloorToInt(currentHealth);
+            if (lastPos >= 0 && lastPos < heartFills.Length)
+            {
+                heartFills[lastPos].fillAmount = currentHealth % 1;
+            }
         }
     }
 }

@@ -16,6 +16,25 @@ public class PlayerController : MonoBehaviour
     // Singleton para acesso rápido (útil para single player)
     // Em multiplayer, use PlayerManager.GetPlayer(index) ou GetClosestPlayer()
     public static PlayerController Instance { get; private set; }
+
+    public int PlayerIndex { get; private set; } = 0;
+    public bool IsDead => dead;
+    public int CoinsCollected { get; private set; } = 0;
+    public int EnemiesDefeated { get; private set; } = 0;
+    public float DistanceTravelled => Mathf.Abs(transform.position.z - startZPosition);
+
+    public event Action<PlayerController, int, int> OnHealthChanged;
+    public event Action<PlayerController> OnPlayerDied;
+    public event Action<PlayerController, int> OnCoinsChanged;
+    public event Action<PlayerController, int> OnEnemiesDefeatedChanged;
+
+    private bool useGlobalPlayerStats = true;
+    private float startZPosition;
+
+    // Input dedicado para modo Split-Screen (evita conflito de teclado compartilhado)
+    private InputActionAsset runtimeInputActions;
+    private InputActionMap runtimeActionMap;
+    private InputAction runtimeMoveAction;
     
     private CharacterController characterController;
     private PlayerInput playerInput;
@@ -78,14 +97,66 @@ public class PlayerController : MonoBehaviour
         audioSource = GetComponent<AudioSource>();
 
         currentHealth = maxHealth;
-        
-        PlayerStats.Instance.SetMaxTotalHealth(maxHealth);
-        PlayerStats.Instance.SetMaxHealth(maxHealth);
-        HealPlayer(maxHealth); // Atualiza UI de vida
+        startZPosition = transform.position.z;
+        useGlobalPlayerStats = GameSettings.Instance == null || !GameSettings.Instance.IsTwoPlayerMode;
 
-        
+        if (useGlobalPlayerStats && PlayerStats.Instance != null)
+        {
+            PlayerStats.Instance.SetMaxTotalHealth(maxHealth);
+            PlayerStats.Instance.SetMaxHealth(maxHealth);
+            HealPlayer(maxHealth); // Atualiza UI de vida
+        }
+        else
+        {
+            OnHealthChanged?.Invoke(this, currentHealth, maxHealth);
+        }
+
         baseSpeed = speed;
         nextSpeedIncreaseTime = Time.time + speedIncreaseInterval;
+    }
+
+    /// <summary>
+    /// Configura identidade, pista e modo de jogo do jogador (chamado pelo PlayerManager).
+    /// </summary>
+    public void Initialize(int playerIndex, float trackCenterX, bool isMultiplayer)
+    {
+        PlayerIndex = playerIndex;
+        useGlobalPlayerStats = !isMultiplayer;
+        startZPosition = transform.position.z;
+
+        if (laneController != null)
+        {
+            laneController.SetCenterLaneX(trackCenterX);
+        }
+
+        OnHealthChanged?.Invoke(this, currentHealth, maxHealth);
+        OnCoinsChanged?.Invoke(this, CoinsCollected);
+        OnEnemiesDefeatedChanged?.Invoke(this, EnemiesDefeated);
+    }
+
+    /// <summary>
+    /// Interrompe a corrida e os inputs do jogador (usado ao encerrar a partida).
+    /// </summary>
+    public void StopPlayer()
+    {
+        allowMovement = false;
+        DisableInput();
+        if (animator != null) animator.SetFloat("Speed", 0f);
+        if (audioSource != null && audioSource.isPlaying) audioSource.Stop();
+    }
+
+    public void AddCoins(int amount)
+    {
+        if (amount == 0) return;
+        CoinsCollected += amount;
+        OnCoinsChanged?.Invoke(this, CoinsCollected);
+    }
+
+    public void AddEnemyDefeated(int count = 1)
+    {
+        if (count <= 0) return;
+        EnemiesDefeated += count;
+        OnEnemiesDefeatedChanged?.Invoke(this, EnemiesDefeated);
     }
 
     void Update()
@@ -183,15 +254,21 @@ public class PlayerController : MonoBehaviour
     public void DamagePlayer()
     {
         if (isInvincible || dead || shieldActive) return;
-        currentHealth--;
-        PlayerStats.Instance.TakeDamage(1); 
-        
+        currentHealth = Mathf.Max(0, currentHealth - 1);
+
+        if (useGlobalPlayerStats && PlayerStats.Instance != null)
+        {
+            PlayerStats.Instance.TakeDamage(1);
+        }
+        OnHealthChanged?.Invoke(this, currentHealth, maxHealth);
+
         if (currentHealth <= 0)
         {
             dead = true;
             animator.SetTrigger("Dead");
             DisableInput();
             cameraController.ActivateDeathCamera();
+            OnPlayerDied?.Invoke(this);
             if (onPlayerDeath != null) StartCoroutine(onPlayerDeathCoroutine());
         }
         else
@@ -213,7 +290,12 @@ public class PlayerController : MonoBehaviour
         if (dead) return;
         currentHealth += amount;
         currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
-        PlayerStats.Instance.Heal(amount); 
+
+        if (useGlobalPlayerStats && PlayerStats.Instance != null)
+        {
+            PlayerStats.Instance.Heal(amount);
+        }
+        OnHealthChanged?.Invoke(this, currentHealth, maxHealth);
     }
 
     private IEnumerator InvincibilityCoroutine()
@@ -223,12 +305,89 @@ public class PlayerController : MonoBehaviour
         isInvincible = false;
     }
 
-    public void DisableInput() {
+    public void DisableInput()
+    {
+        if (runtimeActionMap != null)
+        {
+            runtimeActionMap.Disable();
+            return;
+        }
         if (playerInput != null) playerInput.DeactivateInput();
     }
 
-    public void EnableInput() {
+    public void EnableInput()
+    {
+        if (runtimeActionMap != null)
+        {
+            runtimeActionMap.Enable();
+            return;
+        }
         if (playerInput != null) playerInput.ActivateInput();
+    }
+
+    /// <summary>
+    /// Configura um InputActionAsset clonado por jogador no modo Split-Screen,
+    /// permitindo que WASD (Player 1) e Setas (Player 2) compartilhem o mesmo teclado
+    /// sem conflito no PlayerInput, com suporte opcional a Gamepad.
+    /// </summary>
+    public void ConfigureMultiplayerInput(InputActionAsset sourceAsset, string actionMapName, InputDevice optionalGamepad = null)
+    {
+        if (sourceAsset == null)
+        {
+            Debug.LogWarning($"PlayerController (P{PlayerIndex + 1}): InputActionAsset nulo para modo multiplayer.");
+            return;
+        }
+
+        CleanupRuntimeInput();
+
+        if (playerInput != null)
+        {
+            playerInput.DeactivateInput();
+            playerInput.enabled = false;
+        }
+
+        runtimeInputActions = Instantiate(sourceAsset);
+
+        var devices = new System.Collections.Generic.List<InputDevice>();
+        if (Keyboard.current != null) devices.Add(Keyboard.current);
+        if (optionalGamepad != null) devices.Add(optionalGamepad);
+        if (devices.Count > 0)
+        {
+            runtimeInputActions.devices = devices.ToArray();
+        }
+
+        runtimeActionMap = runtimeInputActions.FindActionMap(actionMapName, true);
+        runtimeMoveAction = runtimeActionMap.FindAction("Move", true);
+        runtimeMoveAction.performed += OnMove;
+        runtimeActionMap.Enable();
+    }
+
+    private void CleanupRuntimeInput()
+    {
+        if (runtimeMoveAction != null)
+        {
+            runtimeMoveAction.performed -= OnMove;
+            runtimeMoveAction = null;
+        }
+
+        if (runtimeActionMap != null)
+        {
+            runtimeActionMap.Disable();
+            runtimeActionMap = null;
+        }
+
+        if (runtimeInputActions != null)
+        {
+            Destroy(runtimeInputActions);
+            runtimeInputActions = null;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        CleanupRuntimeInput();
+        if (Instance == this)
+            Instance = null;
     }
 
     /// <summary>
