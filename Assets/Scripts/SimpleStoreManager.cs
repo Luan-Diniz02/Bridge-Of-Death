@@ -102,6 +102,12 @@ public class SimpleStoreManager : MonoBehaviour
         
         // Força refresh de todos para garantir
         RefreshAllCharactersUI();
+
+        // Se estiver na cena unificada no estado Menu, atualiza o personagem 3D na ponte ao vivo
+        if (isUserAction && GameFlowManager.Instance != null)
+        {
+            GameFlowManager.Instance.RefreshMenuPreviewCharacter();
+        }
     }
     
     public SimpleStoreCharacter GetSelectedCharacter()

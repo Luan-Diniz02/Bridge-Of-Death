@@ -17,21 +17,37 @@ public class LevelCompleted : MonoBehaviour
         if(levelCompletedPanel != null) levelCompletedPanel.SetActive(false);
     }
 
+    private PlayerController subscribedPlayer;
+
     void Start()
     {
         // Inscreve-se no evento de morte do player
         if (PlayerController.Instance != null)
         {
-            PlayerController.Instance.GetComponent<PlayerController>().onPlayerDeath.AddListener(OnPlayerDeath);
+            RegisterSinglePlayer(PlayerController.Instance);
+        }
+    }
+
+    public void RegisterSinglePlayer(PlayerController player)
+    {
+        if (subscribedPlayer != null)
+        {
+            subscribedPlayer.onPlayerDeath.RemoveListener(OnPlayerDeath);
+        }
+
+        subscribedPlayer = player;
+        if (subscribedPlayer != null)
+        {
+            subscribedPlayer.onPlayerDeath.AddListener(OnPlayerDeath);
         }
     }
 
     void OnDestroy()
     {
         // Remove a inscrição ao destruir o objeto
-        if (PlayerController.Instance != null)
+        if (subscribedPlayer != null)
         {
-            PlayerController.Instance.GetComponent<PlayerController>().onPlayerDeath.RemoveListener(OnPlayerDeath);
+            subscribedPlayer.onPlayerDeath.RemoveListener(OnPlayerDeath);
         }
     }
 

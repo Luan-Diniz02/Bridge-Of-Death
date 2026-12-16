@@ -31,6 +31,13 @@ public class PlayerSelectionMenu : MonoBehaviour
 
         Debug.Log("Modo Single Player selecionado");
         Time.timeScale = 1f;
+
+        if (GameFlowManager.Instance != null)
+        {
+            GameFlowManager.Instance.StartSinglePlayer();
+            return;
+        }
+
         SceneManager.LoadScene(gameplaySceneName);
     }
 
@@ -64,6 +71,13 @@ public class PlayerSelectionMenu : MonoBehaviour
         PlayerPrefs.Save();
 
         Time.timeScale = 1f;
+
+        if (GameFlowManager.Instance != null)
+        {
+            GameFlowManager.Instance.StartMultiplayer();
+            return;
+        }
+
         SceneManager.LoadScene(multiplayerSceneName);
     }
 
@@ -119,6 +133,13 @@ public class PlayerSelectionMenu : MonoBehaviour
 
         Debug.Log($"Player 2 selecionado: {characterID} — Carregando {multiplayerSceneName}");
         Time.timeScale = 1f;
+
+        if (GameFlowManager.Instance != null)
+        {
+            GameFlowManager.Instance.StartMultiplayer();
+            return;
+        }
+
         SceneManager.LoadScene(multiplayerSceneName);
     }
 

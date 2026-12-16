@@ -9,6 +9,11 @@ public class CameraManager : MonoBehaviour
 {
     public static CameraManager Instance { get; private set; }
     
+    [Header("Menu Camera (Cena Unificada)")]
+    [SerializeField] private CinemachineCamera menuVirtualCamera;
+    [SerializeField] private int menuCameraPriority = 20;
+    [SerializeField] private int gameplayCameraPriority = 10;
+
     [Header("Player 1 Camera References")]
     [SerializeField] private CinemachineCamera mainVirtualCamera;
     [SerializeField] private CinemachineCamera deathCamera;
@@ -37,7 +42,7 @@ public class CameraManager : MonoBehaviour
     
     void Start()
     {
-        if (autoAssignToPlayers)
+        if (autoAssignToPlayers && GameFlowManager.Instance == null)
         {
             // Aguarda um frame para garantir que players foram spawnados
             Invoke(nameof(AssignCamerasToPlayers), 0.1f);
@@ -93,7 +98,15 @@ public class CameraManager : MonoBehaviour
         if (!isSplitScreen)
         {
             if (mainCamera != null)
+            {
+                mainCamera.gameObject.SetActive(true);
                 mainCamera.rect = new Rect(0f, 0f, 1f, 1f);
+                if (mainCamera.TryGetComponent(out CinemachineBrain singleBrain))
+                    singleBrain.ChannelMask = OutputChannels.Channel01;
+            }
+
+            if (mainVirtualCamera != null) mainVirtualCamera.OutputChannel = OutputChannels.Channel01;
+            if (deathCamera != null) deathCamera.OutputChannel = OutputChannels.Channel01;
 
             if (player2Camera != null)
                 player2Camera.gameObject.SetActive(false);
@@ -181,6 +194,46 @@ public class CameraManager : MonoBehaviour
         return null; // Não encontrou
     }
     
+    /// <summary>
+    /// Ativa a câmera do Menu focada no personagem (cena unificada estilo Subway Surfers).
+    /// </summary>
+    public void ActivateMenuCamera(PlayerController previewPlayer)
+    {
+        ConfigureCameraViewportsAndChannels(false);
+
+        if (menuVirtualCamera == null) return;
+
+        menuVirtualCamera.OutputChannel = OutputChannels.Channel01;
+        if (mainCamera != null && mainCamera.TryGetComponent(out CinemachineBrain brain1))
+            brain1.ChannelMask = OutputChannels.Channel01;
+
+        if (previewPlayer != null)
+        {
+            Transform target = FindLookAtTarget(previewPlayer.transform);
+            Transform followTarget = target != null ? target : previewPlayer.transform;
+            menuVirtualCamera.Follow = followTarget;
+            menuVirtualCamera.LookAt = followTarget;
+        }
+
+        if (mainVirtualCamera != null) mainVirtualCamera.Priority = gameplayCameraPriority;
+        menuVirtualCamera.Priority = menuCameraPriority;
+    }
+
+    /// <summary>
+    /// Desativa a prioridade da câmera do Menu para a Cinemachine fazer blend suave até a câmera de gameplay.
+    /// </summary>
+    public void DeactivateMenuCamera()
+    {
+        if (menuVirtualCamera != null)
+            menuVirtualCamera.Priority = 0;
+
+        if (mainVirtualCamera != null)
+            mainVirtualCamera.Priority = gameplayCameraPriority;
+
+        if (player2VirtualCamera != null)
+            player2VirtualCamera.Priority = gameplayCameraPriority;
+    }
+
     /// <summary>
     /// Obtém a câmera principal
     /// </summary>

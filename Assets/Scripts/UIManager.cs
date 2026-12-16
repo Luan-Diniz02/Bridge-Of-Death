@@ -40,7 +40,7 @@ public class UIManager : MonoBehaviour
 
     void Start()
     {
-        if (autoAssignToPlayers)
+        if (autoAssignToPlayers && GameFlowManager.Instance == null)
         {
             // Aguarda um frame para garantir que players foram spawnados
             Invoke(nameof(AssignUIToPlayers), 0.15f);

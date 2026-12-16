@@ -145,6 +145,26 @@ public class PlayerController : MonoBehaviour
         if (audioSource != null && audioSource.isPlaying) audioSource.Stop();
     }
 
+    /// <summary>
+    /// Libera ou bloqueia a movimentação do jogador (usado no estado Menu e Contagem Regressiva).
+    /// </summary>
+    public void SetMovementAllowed(bool allowed)
+    {
+        allowMovement = allowed;
+        if (allowed)
+        {
+            startZPosition = transform.position.z;
+            nextSpeedIncreaseTime = Time.time + speedIncreaseInterval;
+            EnableInput();
+        }
+        else
+        {
+            DisableInput();
+            if (animator != null) animator.SetFloat("Speed", 0f);
+            if (audioSource != null && audioSource.isPlaying) audioSource.Stop();
+        }
+    }
+
     public void AddCoins(int amount)
     {
         if (amount == 0) return;

@@ -53,7 +53,7 @@ public class PlayerManager : MonoBehaviour
             selectionObj.AddComponent<CharacterSelection>();
         }
         
-        if (spawnOnStart)
+        if (spawnOnStart && GameFlowManager.Instance == null)
         {
             SpawnPlayers();
             
@@ -70,39 +70,55 @@ public class PlayerManager : MonoBehaviour
     /// </summary>
     public void SpawnPlayers()
     {
-        // Limpa players existentes
+        SpawnPlayers(true);
+    }
+
+    /// <summary>
+    /// Spawna os players podendo iniciar parados em Idle (ex.: durante contagem regressiva).
+    /// </summary>
+    public void SpawnPlayers(bool allowMovementOnSpawn)
+    {
         ClearPlayers();
-        
-        // Determina quantos players spawnar
-        int playerCount = GameSettings.Instance.IsTwoPlayerMode ? 2 : 1;
-        
+
+        int playerCount = GameSettings.Instance != null && GameSettings.Instance.IsTwoPlayerMode ? 2 : 1;
+
         for (int i = 0; i < playerCount; i++)
         {
-            SpawnPlayer(i);
+            SpawnPlayer(i, allowMovementOnSpawn);
         }
     }
-    
+
+    /// <summary>
+    /// Spawna apenas o Player 1 parado na pista 1 como preview no Menu inicial (estilo Subway Surfers).
+    /// </summary>
+    public PlayerController SpawnPreviewPlayer1()
+    {
+        ClearPlayers();
+        SpawnPlayer(0, allowMovementOnSpawn: false);
+        return GetPlayer(0);
+    }
+
     /// <summary>
     /// Spawna um player específico
     /// </summary>
-    private void SpawnPlayer(int playerIndex)
+    private void SpawnPlayer(int playerIndex, bool allowMovementOnSpawn = true)
     {
         if (playerIndex >= spawnPoints.Length)
         {
             Debug.LogError($"Spawn point {playerIndex} não existe! Adicione mais spawn points.");
             return;
         }
-        
+
         GameObject playerPrefab = GetPlayerPrefab(playerIndex);
         if (playerPrefab == null)
         {
             Debug.LogError($"Nenhum prefab disponível para player {playerIndex}");
             return;
         }
-        
+
         Transform spawnPoint = spawnPoints[playerIndex];
         GameObject player = Instantiate(playerPrefab, spawnPoint.position, spawnPoint.rotation);
-        
+
         // Configura identificação (mantém tag "Player" para ambos, diferenciando por PlayerIndex e nome)
         player.name = $"Player{playerIndex + 1}";
         player.tag = "Player";
@@ -117,8 +133,13 @@ public class PlayerManager : MonoBehaviour
             controller.Initialize(playerIndex, spawnPoint.position.x, isMultiplayer);
             playerControllers.Add(controller);
             ConfigurePlayerInput(controller, playerIndex);
+
+            if (!allowMovementOnSpawn)
+            {
+                controller.SetMovementAllowed(false);
+            }
         }
-        
+
         Debug.Log($"Player {playerIndex + 1} spawnado em {spawnPoint.position}");
     }
     
