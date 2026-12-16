@@ -85,7 +85,7 @@ public class PlayerSelectionMenu : MonoBehaviour
         // Opção 2: Abrir a loja na mesma cena em modo "selecionar Player 2"
         if (menuManager != null)
         {
-            menuManager.OpenStoreMenu();
+            menuManager.OpenStoreMenuForPlayer2();
             return;
         }
 

@@ -48,10 +48,10 @@ public class SimpleStoreManager : MonoBehaviour
             CurrencyManager.Instance.OnCurrencyChanged -= UpdateCurrencyDisplay;
     }
     
-    public void SelectCharacter(SimpleStoreCharacter character)
+    public void SelectCharacter(SimpleStoreCharacter character, bool isUserAction = true)
     {
-        // Fluxo de seleção do Player 2 (Split-Screen): não sobrescreve o personagem do Player 1
-        if (PlayerSelectionMenu.IsSelectingPlayer2())
+        // Fluxo de seleção do Player 2 (Split-Screen): só dispara quando o usuário clicou de fato
+        if (isUserAction && PlayerSelectionMenu.IsSelectingPlayer2())
         {
             PlayerSelectionMenu selectionMenu = FindFirstObjectByType<PlayerSelectionMenu>();
             if (selectionMenu != null)
@@ -130,7 +130,7 @@ public class SimpleStoreManager : MonoBehaviour
             if (character != null && character.IsPurchased)
             {
                 Debug.Log($"Encontrado personagem salvo: {savedID}");
-                SelectCharacter(character);
+                SelectCharacter(character, isUserAction: false);
                 
                 // Reconstrói a referência do prefab no CharacterSelection
                 if (CharacterSelection.Instance != null)
@@ -148,7 +148,7 @@ public class SimpleStoreManager : MonoBehaviour
         if (defaultCharacter != null)
         {
             Debug.Log($"Selecionando personagem padrão: {defaultCharacter.CharacterID}");
-            SelectCharacter(defaultCharacter);
+            SelectCharacter(defaultCharacter, isUserAction: false);
             RefreshAllCharactersUI();
             return;
         }
@@ -158,7 +158,7 @@ public class SimpleStoreManager : MonoBehaviour
         if (firstPurchased != null)
         {
             Debug.Log($"Selecionando primeiro personagem comprado: {firstPurchased.CharacterID}");
-            SelectCharacter(firstPurchased);
+            SelectCharacter(firstPurchased, isUserAction: false);
             RefreshAllCharactersUI();
         }
     }
@@ -166,11 +166,17 @@ public class SimpleStoreManager : MonoBehaviour
     /// <summary>
     /// Força atualização da UI de todos os personagens
     /// </summary>
-    private void RefreshAllCharactersUI()
+    public void RefreshAllCharactersUI()
     {
+        if (characters == null || characters.Length == 0)
+        {
+            characters = GetComponentsInChildren<SimpleStoreCharacter>(true);
+        }
+
         foreach (var character in characters)
         {
-            character.RefreshUI();
+            if (character != null)
+                character.RefreshUI();
         }
     }
     

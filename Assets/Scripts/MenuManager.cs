@@ -87,6 +87,7 @@ public class MenuManager : MonoBehaviour
 
     public void OpenPlayMenu()
     {
+        ClearPlayer2SelectionFlag();
         if(playMenu != null) playMenu.SetActive(true);
         if(exitMenu != null) exitMenu.SetActive(false);
         if(storeMenu != null) storeMenu.SetActive(false);
@@ -94,6 +95,7 @@ public class MenuManager : MonoBehaviour
 
     public void OpenExitMenu()
     {
+        ClearPlayer2SelectionFlag();
         if(exitMenu != null) exitMenu.SetActive(true);
         if(playMenu != null) playMenu.SetActive(false);
         if(storeMenu != null) storeMenu.SetActive(false);
@@ -101,9 +103,38 @@ public class MenuManager : MonoBehaviour
 
     public void OpenStoreMenu()
     {
+        ClearPlayer2SelectionFlag();
+        ShowStorePanel();
+    }
+
+    /// <summary>
+    /// Abre a loja em modo de seleção de personagem para o Player 2 (Split-Screen).
+    /// </summary>
+    public void OpenStoreMenuForPlayer2()
+    {
+        PlayerPrefs.SetInt("SelectingPlayer2", 1);
+        PlayerPrefs.Save();
+        ShowStorePanel();
+    }
+
+    private void ShowStorePanel()
+    {
         if(storeMenu != null) storeMenu.SetActive(true);
         if(playMenu != null) playMenu.SetActive(false);
         if(exitMenu != null) exitMenu.SetActive(false);
+
+        SimpleStoreManager store = FindFirstObjectByType<SimpleStoreManager>();
+        if (store != null)
+            store.RefreshAllCharactersUI();
+    }
+
+    private void ClearPlayer2SelectionFlag()
+    {
+        if (PlayerPrefs.GetInt("SelectingPlayer2", 0) != 0)
+        {
+            PlayerPrefs.SetInt("SelectingPlayer2", 0);
+            PlayerPrefs.Save();
+        }
     }
 
     public void CloseExitMenu()
@@ -113,6 +144,7 @@ public class MenuManager : MonoBehaviour
 
     public void OpenSettings()
     {
+        ClearPlayer2SelectionFlag();
         if(mainMenu != null) mainMenu.SetActive(false);
         if(settingsMenu != null) settingsMenu.SetActive(true);
         CloseAllMenus();

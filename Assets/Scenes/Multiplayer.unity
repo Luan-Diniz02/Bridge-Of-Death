@@ -1809,7 +1809,7 @@ MonoBehaviour:
   winnerTitleText: {fileID: 1167681246675882389}
   subtitleReasonText: {fileID: 0}
   p1DistanceText: {fileID: 3099481288615196995}
-  p1CoinsText: {fileID: 3099481288615196995}
+  p1CoinsText: {fileID: 1890601722}
   p1EnemiesText: {fileID: 4142894039387482646}
   p1LivesText: {fileID: 5548306290325131256}
   p1TotalRewardText: {fileID: 7166731977147075793}
