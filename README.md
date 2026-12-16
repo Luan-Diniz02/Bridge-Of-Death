@@ -30,13 +30,17 @@ O objetivo principal é alcançar o final do percurso gerenciando vida, power-up
   * **Escudo de Invencibilidade (Shield):** Protege temporariamente contra dano, permitindo atravessar barricadas e atropelar zumbis com *knockback* (contabilizando abates).
   * **Speed-up (Speed Boost):** Aumenta temporariamente a velocidade de corrida, exibindo uma barra regressiva na HUD.
 * **Pontuação e Economia Persistente:** Ao concluir a fase ou morrer, o jogo calcula a recompensa total em moedas somando moedas coletadas, bônus por vidas restantes (`+5` por vida) e bônus por zumbis derrotados (`+10` por abate), salvando o progresso via `PlayerPrefs`.
-* **Personagens Jogáveis:** Três sobreviventes inspirados na própria equipe: **Luan (Diniz)** *(personagem inicial)*, **Frank** e **Saulo** *(desbloqueáveis na Loja)*.
+* **Personagens Jogáveis:** Três sobreviventes inspirados na própria equipe com atributos distintos: **Luan (Diniz)** *(personagem inicial)*, **Frank** e **Saulo** *(desbloqueáveis na Loja, com preview 3D ao vivo na ponte)*.
 
 ## 📸 Capturas de Tela
 
-| Menu Principal e Loja de Personagens | Configurações de Vídeo e Áudio |
+| Menu Inicial | Modo Multijogador (Split-Screen Vertical) |
 | :---: | :---: |
-| <img src="docs/screenshots/menu-store.png" alt="Menu Principal e Loja de Personagens" width="420" /> | <img src="docs/screenshots/settings.png" alt="Tela de Configurações" width="420" /> |
+| <img src="docs/screenshots/menu-bridge.jpg" alt="Menu Inicial na Ponte" width="420" /> | <img src="docs/screenshots/multiplayer-splitscreen.jpg" alt="Gameplay Split-Screen Vertical" width="420" /> |
+
+| Loja de Personagens | Configurações de Vídeo e Áudio |
+| :---: | :---: |
+| <img src="docs/screenshots/menu-store.jpg" alt="Loja de Personagens" width="420" /> | <img src="docs/screenshots/settings.jpg" alt="Tela de Configurações" width="420" /> |
 
 <p align="center">
   <img src="docs/screenshots/level-completed.png" alt="Tela de Fim de Partida e Estatísticas" width="540" /><br/>
@@ -75,8 +79,9 @@ Este projeto foi desenvolvido do zero na **Unity (`6000.3.25f1`)** utilizando **
   * `EnemyController.cs` e `ObstacleController.cs`: IA de troca aleatória de faixas restrita à própria pista, salto sobre obstáculos, detecção direta por `PlayerController`, *knockback* ao ser derrotado com escudo e contabilização individual de abates.
   * `SpawnManager.cs`: Geração procedural periódica e independente por pista, configurando automaticamente o centro de faixa dos inimigos spawnados.
   * `Collectibles.cs`: Interação otimizada por gatilhos (`OnTriggerEnter` via `TryGetComponent<PlayerController>`), creditando moedas e aplicando cura, escudo e velocidade diretamente no jogador que coletou.
-* **Câmera, UI e Estado da Partida:**
-  * `CameraManager.cs` e `CameraController.cs`: Vinculação automática das câmeras Cinemachine para Single Player ou Split-Screen Vertical (viewports `0..0.5` e `0.5..1` com `Channel01`/`Channel02` e desativação do `AudioListener` duplicado).
+* **Câmera, UI e Fluxo da Partida:**
+  * `GameFlowManager.cs` e `MenuContrastEnhancer.cs`: Orquestração da cena unificada (`Assets/Scenes/Game.unity`) no fluxo `Menu → Contagem Regressiva (3, 2, 1, GO!) → Playing` com preview 3D ao vivo na ponte, *blend* suave de câmera Cinemachine e reforço automático de contraste (*scrim* lateral e fundo translúcido nos botões).
+  * `CameraManager.cs` e `CameraController.cs`: Vinculação automática das câmeras Cinemachine para Menu, Single Player ou Split-Screen Vertical (viewports `0..0.5` e `0.5..1` com `Channel01`/`Channel02` e desativação do `AudioListener` duplicado).
   * `UIManager.cs`, `BarManager.cs`, `CoinManager.cs`, `HealthBarController.cs` e `DistanceView.cs`: Vinculação individual por jogador das barras de power-ups, corações de vida, moedas, distância percorrida e avisos de eliminação.
   * `LevelCompleted.cs`, `MultiplayerMatchManager.cs` e `FinishLineTrigger.cs`: Controle de fim de fase/Game Over (Single Player) e regras competitivas de chegada, eliminação, desempate por distância, destaque visual do vencedor e placar comparativo (Multiplayer).
 * **Economia, Loja e Seleção de Modo:**
@@ -98,7 +103,7 @@ Este projeto foi desenvolvido do zero na **Unity (`6000.3.25f1`)** utilizando **
    git clone https://github.com/Luan-Diniz02/Bridge-Of-Death.git
    ```
 2. Abra o projeto pelo **Unity Hub** utilizando a versão **Unity `6000.3.25f1`** (ou compatível da linha 6000.3).
-3. Abra a cena inicial em `Assets/Scenes/Menu.unity` e pressione **Play**.
+3. Abra a cena principal unificada em `Assets/Scenes/Game.unity` e pressione **Play**.
 
 ## 👥 Equipe de Desenvolvimento
 Projeto desenvolvido como aplicação prática da disciplina de **Projetos em Engenharia** na **UNIFESSPA**.

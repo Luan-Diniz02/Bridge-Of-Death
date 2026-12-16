@@ -1968,6 +1968,7 @@ GameObject:
   m_Component:
   - component: {fileID: 202781673}
   - component: {fileID: 202781675}
+  - component: {fileID: 202781676}
   m_Layer: 0
   m_Name: Level Manager
   m_TagString: Untagged
@@ -2027,6 +2028,40 @@ MonoBehaviour:
   winnerHeaderColor: {r: 0.3, g: 0.87, b: 0.5, a: 1}
   eliminatedHeaderColor: {r: 0.97, g: 0.44, b: 0.44, a: 1}
   neutralHeaderColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &202781676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 202781672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f3aa1a5d3e85a842b23790431d15c61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelCompleted
+  coinManager: {fileID: 1329685738}
+  coinsCollectedText: {fileID: 1917596455}
+  livesRemainingText: {fileID: 1034380443}
+  enemiesDefeatedText: {fileID: 1127342346}
+  totalCoinsText: {fileID: 699517348}
+  titleText: {fileID: 207110279}
+  levelCompletedPanel: {fileID: 2138107425}
+  OtherUI:
+  - {fileID: 273723806}
+  menuManager: {fileID: 728827625}
+--- !u!114 &207110279 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1167681246443566319, guid: 6d485babe799c684daae926ab6d83d10,
+    type: 3}
+  m_PrefabInstance: {fileID: 2032609389}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &221751053
 GameObject:
   m_ObjectHideFlags: 0
@@ -8039,6 +8074,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 674980467}
   m_CullTransparentMesh: 1
+--- !u!114 &699517348 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7166731977317411243, guid: 6d485babe799c684daae926ab6d83d10,
+    type: 3}
+  m_PrefabInstance: {fileID: 2032609389}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &700775732
 GameObject:
   m_ObjectHideFlags: 0
@@ -11189,6 +11236,18 @@ Transform:
   - {fileID: 507350658}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1034380443 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5548306290490616450, guid: 6d485babe799c684daae926ab6d83d10,
+    type: 3}
+  m_PrefabInstance: {fileID: 2032609389}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1034421194
 GameObject:
   m_ObjectHideFlags: 0
@@ -12091,6 +12150,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1127342346 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4142894039422799724, guid: 6d485babe799c684daae926ab6d83d10,
+    type: 3}
+  m_PrefabInstance: {fileID: 2032609389}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1128708930
 GameObject:
   m_ObjectHideFlags: 0
@@ -18918,6 +18989,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1908904285}
   m_CullTransparentMesh: 1
+--- !u!114 &1917596455 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3099481288512887865, guid: 6d485babe799c684daae926ab6d83d10,
+    type: 3}
+  m_PrefabInstance: {fileID: 2032609389}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1966440620
 GameObject:
   m_ObjectHideFlags: 0
@@ -20356,7 +20439,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: V1.0
+  m_text: V2.0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9d24e6b3ecd1d2b479a31d3d0e7b1f9e, type: 2}
   m_sharedMaterial: {fileID: 21148088844906328, guid: 9d24e6b3ecd1d2b479a31d3d0e7b1f9e,
@@ -20684,6 +20767,12 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2136711743}
   m_CullTransparentMesh: 0
+--- !u!1 &2138107425 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1557522104856967265, guid: 6d485babe799c684daae926ab6d83d10,
+    type: 3}
+  m_PrefabInstance: {fileID: 2032609389}
+  m_PrefabAsset: {fileID: 0}
 --- !u!224 &47267177668680031
 RectTransform:
   m_ObjectHideFlags: 0
