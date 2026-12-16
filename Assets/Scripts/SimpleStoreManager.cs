@@ -50,6 +50,23 @@ public class SimpleStoreManager : MonoBehaviour
     
     public void SelectCharacter(SimpleStoreCharacter character)
     {
+        // Fluxo de seleção do Player 2 (Split-Screen): não sobrescreve o personagem do Player 1
+        if (PlayerSelectionMenu.IsSelectingPlayer2())
+        {
+            PlayerSelectionMenu selectionMenu = FindFirstObjectByType<PlayerSelectionMenu>();
+            if (selectionMenu != null)
+            {
+                selectionMenu.OnPlayer2Selected(character.CharacterID, character.CharacterPrefab);
+            }
+            else if (CharacterSelection.Instance != null)
+            {
+                CharacterSelection.Instance.SetPlayer2Character(character.CharacterID, character.CharacterPrefab);
+                PlayerPrefs.SetInt("SelectingPlayer2", 0);
+                PlayerPrefs.Save();
+            }
+            return;
+        }
+
         // Se o array estiver vazio, recarrega
         if (characters == null || characters.Length == 0)
         {

@@ -68,7 +68,8 @@ public class CharacterSelection : MonoBehaviour
     private void LoadSelection()
     {
         selectedCharacterID = PlayerPrefs.GetString("SelectedCharacter", "");
-        // Nota: O prefab será reconstruído pelo SimpleStoreManager ao carregar a loja
+        selectedCharacterID_Player2 = PlayerPrefs.GetString("SelectedCharacter_Player2", "");
+        // Nota: Os prefabs serão reconstruídos pelo SimpleStoreManager ou PlayerManager
     }
     
     /// <summary>

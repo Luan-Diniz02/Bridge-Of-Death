@@ -9,86 +9,130 @@ public class PlayerSelectionMenu : MonoBehaviour
     [Header("Scene Names")]
     [SerializeField] private string storeSceneName = "Menu";
     [SerializeField] private string gameplaySceneName = "Single Player";
-    
-    [Header("Character Selection (apenas para Split Screen)")]
-    [SerializeField] private GameObject player2SelectionPanel; // Painel para escolher segundo personagem
-    
-    private bool isSplitScreenMode = false;
-    
+    [SerializeField] private string multiplayerSceneName = "Multiplayer";
+
+    [Header("Menu & Character Selection (apenas para Split Screen)")]
+    [SerializeField] private MenuManager menuManager;
+    [SerializeField] private GameObject player2SelectionPanel; // Painel dedicado para escolher segundo personagem
+
     /// <summary>
     /// Chamado quando o botão "Single Player" é clicado
     /// </summary>
     public void OnSinglePlayerClicked()
     {
-        // Configura modo single player
+        PlayerPrefs.SetInt("SelectingPlayer2", 0);
+        PlayerPrefs.Save();
+
         if (GameSettings.Instance != null)
         {
             GameSettings.Instance.IsTwoPlayerMode = false;
             GameSettings.Instance.SplitScreenEnabled = false;
         }
-        
+
         Debug.Log("Modo Single Player selecionado");
-        
-        // Carrega cena de gameplay diretamente (usa personagem já selecionado)
+        Time.timeScale = 1f;
         SceneManager.LoadScene(gameplaySceneName);
     }
-    
+
     /// <summary>
     /// Chamado quando o botão "Split Screen" é clicado
     /// </summary>
     public void OnSplitScreenClicked()
     {
-        // Configura modo split screen
         if (GameSettings.Instance != null)
         {
             GameSettings.Instance.IsTwoPlayerMode = true;
             GameSettings.Instance.SplitScreenEnabled = true;
         }
-        
-        Debug.Log("Modo Split Screen selecionado - Abrindo seleção de personagens");
-        
-        // Abre painel para selecionar o segundo personagem
-        // Ou abre a loja em modo "selecionar segundo jogador"
+
+        Debug.Log("Modo Split Screen selecionado - Abrindo seleção de personagem do Player 2");
         OpenPlayer2Selection();
     }
-    
+
+    /// <summary>
+    /// Inicia a partida Split-Screen imediatamente usando os personagens já salvos.
+    /// </summary>
+    public void StartSplitScreenMatch()
+    {
+        if (GameSettings.Instance != null)
+        {
+            GameSettings.Instance.IsTwoPlayerMode = true;
+            GameSettings.Instance.SplitScreenEnabled = true;
+        }
+
+        PlayerPrefs.SetInt("SelectingPlayer2", 0);
+        PlayerPrefs.Save();
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(multiplayerSceneName);
+    }
+
     /// <summary>
     /// Abre a tela de seleção do segundo personagem
     /// </summary>
     private void OpenPlayer2Selection()
     {
-        // Opção 1: Mostrar painel na mesma cena
+        PlayerPrefs.SetInt("SelectingPlayer2", 1);
+        PlayerPrefs.Save();
+
+        // Opção 1: Mostrar painel dedicado na mesma cena
         if (player2SelectionPanel != null)
         {
             player2SelectionPanel.SetActive(true);
+            return;
         }
-        else
+
+        // Opção 2: Abrir a loja na mesma cena em modo "selecionar Player 2"
+        if (menuManager != null)
         {
-            // Opção 2: Voltar para a loja em modo "selecionar segundo jogador"
-            PlayerPrefs.SetInt("SelectingPlayer2", 1); // Flag temporária
-            PlayerPrefs.Save();
-            SceneManager.LoadScene(storeSceneName);
+            menuManager.OpenStoreMenu();
+            return;
         }
+
+        // Opção 3: Carregar cena da loja
+        SceneManager.LoadScene(storeSceneName);
     }
-    
+
     /// <summary>
     /// Chamado quando o segundo personagem foi selecionado
     /// </summary>
     public void OnPlayer2Selected(string characterID, GameObject prefab)
     {
-        // Salva a seleção do Player 2 separadamente
-        PlayerPrefs.SetString("SelectedCharacter_Player2", characterID);
-        PlayerPrefs.SetInt("SelectingPlayer2", 0); // Remove flag
+        PlayerPrefs.SetInt("SelectingPlayer2", 0);
         PlayerPrefs.Save();
-        
-        // TODO: Salvar prefab do Player 2 no CharacterSelection ou criar Player2Selection
-        
-        Debug.Log($"Player 2 selecionado: {characterID}");
-        
-        // Carrega cena de gameplay
-        SceneManager.LoadScene(gameplaySceneName);
+
+        if (CharacterSelection.Instance != null)
+        {
+            CharacterSelection.Instance.SetPlayer2Character(characterID, prefab);
+        }
+        else
+        {
+            PlayerPrefs.SetString("SelectedCharacter_Player2", characterID);
+            PlayerPrefs.Save();
+        }
+
+        if (GameSettings.Instance != null)
+        {
+            GameSettings.Instance.IsTwoPlayerMode = true;
+            GameSettings.Instance.SplitScreenEnabled = true;
+        }
+
+        Debug.Log($"Player 2 selecionado: {characterID} — Carregando {multiplayerSceneName}");
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(multiplayerSceneName);
     }
-    
+
+    /// <summary>
+    /// Cancela a seleção do Player 2 (ex.: ao voltar ao menu principal)
+    /// </summary>
+    public void CancelPlayer2Selection()
+    {
+        PlayerPrefs.SetInt("SelectingPlayer2", 0);
+        PlayerPrefs.Save();
+        if (player2SelectionPanel != null)
+            player2SelectionPanel.SetActive(false);
+    }
+
     /// <summary>
     /// Verifica se está em modo de seleção do Player 2
     /// </summary>

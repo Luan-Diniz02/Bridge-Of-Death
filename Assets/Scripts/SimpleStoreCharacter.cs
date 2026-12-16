@@ -46,7 +46,7 @@ public class SimpleStoreCharacter : MonoBehaviour
         {
             TryBuy();
         }
-        else if (!isSelected)
+        else if (!isSelected || PlayerSelectionMenu.IsSelectingPlayer2())
         {
             Select();
         }
@@ -123,15 +123,15 @@ public class SimpleStoreCharacter : MonoBehaviour
             // Botão sempre clicável, valida moedas ao clicar
             actionButton.interactable = true;
         }
-        else if (!isSelected)
+        else if (!isSelected || PlayerSelectionMenu.IsSelectingPlayer2())
         {
-            // Estado: Comprado mas não selecionado - Mostra "SELECIONAR"
+            // Estado: Comprado e disponível para selecionar (ou escolhendo Player 2)
             if (buttonText != null)
-                buttonText.text = "SELECIONAR";
-            
+                buttonText.text = PlayerSelectionMenu.IsSelectingPlayer2() ? "ESCOLHER P2" : "SELECIONAR";
+
             if (coinIcon != null)
                 coinIcon.SetActive(false);
-            
+
             actionButton.interactable = true;
         }
         else
@@ -181,7 +181,9 @@ public class SimpleStoreCharacter : MonoBehaviour
     // Para atualizar UI quando moedas mudarem
     private void OnEnable()
     {
-        CurrencyManager.Instance.OnCurrencyChanged += OnCurrencyChanged;
+        if (CurrencyManager.Instance != null)
+            CurrencyManager.Instance.OnCurrencyChanged += OnCurrencyChanged;
+        UpdateUI();
     }
     
     private void OnDisable()
