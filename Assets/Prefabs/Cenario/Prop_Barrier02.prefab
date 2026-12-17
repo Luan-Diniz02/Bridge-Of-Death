@@ -223,5 +223,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cdaf1394d8db0e14ba094d66fd3233cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObstacleController
-  playerController: {fileID: 0}
-  hitSound: {fileID: 0}
+  hitSound: {fileID: 8300000, guid: 74198389e177d0948b63ca9a3fb22801, type: 3}
