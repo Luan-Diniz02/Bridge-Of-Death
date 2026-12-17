@@ -5,6 +5,9 @@ public class LevelCompleted : MonoBehaviour
 {
     [SerializeField] private CoinManager coinManager;
     [SerializeField] private TextMeshProUGUI coinsCollectedText, livesRemainingText, enemiesDefeatedText, totalCoinsText, titleText;
+    [SerializeField] private TextMeshProUGUI distanceText, bestDistanceText;
+    [SerializeField] private GameObject newRecordBadge;
+    [SerializeField] private float metersPerBonusCoin = 50f;
     [SerializeField] private GameObject levelCompletedPanel;
     [SerializeField] private GameObject [] OtherUI;
     [SerializeField] private MenuManager menuManager;
@@ -95,12 +98,28 @@ public class LevelCompleted : MonoBehaviour
         DisableOtherUI();
         SetCoinsCollected();
         SetRemainingLives();
-        enemiesDefeatedText.text = enemysDefeated.ToString();
-        int totalCoins = coinsCollected + (remainingLives * 5) + (enemysDefeated * 10);
-        totalCoinsText.text = totalCoins.ToString();
-        
+
+        int kills = subscribedPlayer != null ? Mathf.Max(enemysDefeated, subscribedPlayer.EnemiesDefeated) : enemysDefeated;
+        float distance = subscribedPlayer != null ? subscribedPlayer.DistanceTravelled : 0f;
+        int distanceBonus = metersPerBonusCoin > 0f ? Mathf.FloorToInt(distance / metersPerBonusCoin) : 0;
+
+        if (enemiesDefeatedText != null) enemiesDefeatedText.text = kills.ToString();
+        int totalCoins = coinsCollected + distanceBonus + (remainingLives * 5) + (kills * 10);
+        if (totalCoinsText != null) totalCoinsText.text = totalCoins.ToString();
+
+        bool isNewRecord = HighScoreManager.TrySaveRecord(distance, totalCoins);
+        if (distanceText != null) distanceText.text = $"{distance:F1} m";
+        if (bestDistanceText != null) bestDistanceText.text = $"{HighScoreManager.BestDistance:F1} m";
+        if (newRecordBadge != null) newRecordBadge.SetActive(isNewRecord);
+
+        // Para spawners e ponte infinita
+        if (InfiniteBridgeManager.Instance != null) InfiniteBridgeManager.Instance.SetRunning(false);
+        foreach (var spawner in FindObjectsByType<PatternSpawnManager>(FindObjectsSortMode.None))
+            spawner.StopSpawning();
+
         // Adiciona as moedas ao total persistente do jogador
-        CurrencyManager.Instance.AddCurrency(totalCoins);
+        if (CurrencyManager.Instance != null)
+            CurrencyManager.Instance.AddCurrency(totalCoins);
         
         if(levelCompletedPanel != null) levelCompletedPanel.SetActive(true);
     }

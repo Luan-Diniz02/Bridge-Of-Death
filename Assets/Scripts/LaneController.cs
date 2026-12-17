@@ -42,31 +42,34 @@ public class LaneController : MonoBehaviour
     /// Deve ser chamado no Update do controlador principal.
     /// </summary>
     public Vector3 CalculateLaneMovement(Vector3 currentPosition)
-{
-    if (!isChangingLane) return Vector3.zero;
-
-    // Calcula a posição alvo no eixo X
-    float targetX = centerLaneX + (currentLane * laneWidth);
-    
-    // Verifica a distância absoluta
-    float distance = Mathf.Abs(currentPosition.x - targetX);
-
-    // Condição de parada 
-    if (distance < 0.1f)
     {
-        horizontalVelocity = Vector3.zero;
-        isChangingLane = false;
-  
-        return Vector3.zero; 
+        if (!isChangingLane) return Vector3.zero;
+
+        // Calcula a posição alvo no eixo X
+        float targetX = centerLaneX + (currentLane * laneWidth);
+        float deltaX = targetX - currentPosition.x;
+        float distance = Mathf.Abs(deltaX);
+
+        // Condição de parada precisa no centro da faixa
+        if (distance <= 0.02f)
+        {
+            horizontalVelocity = Vector3.zero;
+            isChangingLane = false;
+            return Vector3.zero;
+        }
+
+        float dt = Time.deltaTime;
+        if (dt <= 0f) return Vector3.zero;
+
+        // Velocidade lateral constante (evita desaceleração lenta no fim da troca de faixa)
+        float maxStep = laneChangeSpeed * dt;
+        float moveX = distance <= maxStep
+            ? deltaX / dt
+            : Mathf.Sign(deltaX) * laneChangeSpeed;
+
+        horizontalVelocity = Vector3.right * moveX;
+        return horizontalVelocity;
     }
-
-    // Calcula a velocidade necessária para mover em direção à faixa
-    float moveX = (targetX - currentPosition.x) * laneChangeSpeed;
-    
-    horizontalVelocity = Vector3.right * moveX;
-
-    return horizontalVelocity;
-}
 
     /// <summary>
     /// Tenta mudar a faixa atual baseado em um incremento (-1 para esquerda, +1 para direita).
@@ -81,6 +84,26 @@ public class LaneController : MonoBehaviour
             currentLane = newLane;
             isChangingLane = true;
         }
+    }
+
+    /// <summary>
+    /// Move diretamente para a faixa informada (-1, 0 ou 1). Retorna true se houve mudança.
+    /// </summary>
+    public bool TryMoveToLane(int targetLane)
+    {
+        int clamped = Mathf.Clamp(targetLane, -1, 1);
+        if (clamped == currentLane) return false;
+        currentLane = clamped;
+        isChangingLane = true;
+        return true;
+    }
+
+    /// <summary>
+    /// Retorna a coordenada X mundial de uma faixa específica (-1, 0 ou 1).
+    /// </summary>
+    public float GetLaneWorldX(int lane)
+    {
+        return centerLaneX + (Mathf.Clamp(lane, -1, 1) * laneWidth);
     }
 
     public void CurrentLaneOnSpawn()

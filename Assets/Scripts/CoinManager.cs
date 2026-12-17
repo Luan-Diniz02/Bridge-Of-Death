@@ -43,7 +43,7 @@ public class CoinManager : MonoBehaviour
     {
         coinCount = totalCoins;
         if (coinsText != null)
-            coinsText.text = coinCount.ToString();
+            coinsText.SetText("{0}", coinCount);
     }
 
     public void UpdateCoinCount(int amount)
@@ -51,7 +51,7 @@ public class CoinManager : MonoBehaviour
         if (boundPlayer != null) return; // Evita duplicar contagem quando vinculado via evento
         coinCount += amount;
         if (coinsText != null)
-            coinsText.text = coinCount.ToString();
+            coinsText.SetText("{0}", coinCount);
     }
 
     public int GetTotalCoins()
