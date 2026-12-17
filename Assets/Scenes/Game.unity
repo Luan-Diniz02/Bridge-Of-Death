@@ -6414,9 +6414,9 @@ MonoBehaviour:
   countdownText: {fileID: 450386455}
   countdownSeconds: 3
   goDisplayDuration: 0.6
-  countdownAudioSource: {fileID: 0}
-  beepClip: {fileID: 0}
-  goClip: {fileID: 0}
+  countdownAudioSource: {fileID: 1425784726}
+  beepClip: {fileID: 8300000, guid: 96721dfb7d2e3da4bb825993473e3103, type: 3}
+  goClip: {fileID: 8300000, guid: 1f299989a5ebad342b24b4aaa439f2ec, type: 3}
 --- !u!4 &1123620811
 Transform:
   m_ObjectHideFlags: 0
