@@ -14,7 +14,10 @@ public class ObjectPoolManager : MonoBehaviour
 
     private readonly Dictionary<GameObject, Queue<GameObject>> pools = new Dictionary<GameObject, Queue<GameObject>>();
     private readonly Dictionary<GameObject, GameObject> instanceToPrefab = new Dictionary<GameObject, GameObject>();
+    private readonly Dictionary<GameObject, IPoolable[]> cachedPoolables = new Dictionary<GameObject, IPoolable[]>();
+    private readonly Dictionary<GameObject, CharacterController> cachedCharControllers = new Dictionary<GameObject, CharacterController>();
     private readonly HashSet<GameObject> activeInstances = new HashSet<GameObject>();
+    private readonly List<GameObject> despawnBuffer = new List<GameObject>();
 
     public int ActiveCount => activeInstances.Count;
 
@@ -46,6 +49,38 @@ public class ObjectPoolManager : MonoBehaviour
         return instance != null && instanceToPrefab.ContainsKey(instance);
     }
 
+    /// <summary>
+    /// Pré-aquece o pool de um prefab até atingir pelo menos targetCount instâncias disponíveis,
+    /// evitando picos de Instantiate() durante os primeiros segundos da corrida.
+    /// </summary>
+    public void EnsurePrewarmed(GameObject prefab, int targetCount)
+    {
+        if (prefab == null || targetCount <= 0) return;
+
+        if (!pools.TryGetValue(prefab, out Queue<GameObject> queue))
+        {
+            queue = new Queue<GameObject>(targetCount);
+            pools[prefab] = queue;
+        }
+
+        while (queue.Count < targetCount)
+        {
+            GameObject instance = CreatePooledInstance(prefab, Vector3.zero, prefab.transform.rotation);
+            instance.SetActive(false);
+            queue.Enqueue(instance);
+        }
+    }
+
+    private GameObject CreatePooledInstance(GameObject prefab, Vector3 position, Quaternion rotation)
+    {
+        GameObject instance = Instantiate(prefab, position, rotation, poolContainer);
+        instanceToPrefab[instance] = prefab;
+        cachedPoolables[instance] = instance.GetComponents<IPoolable>();
+        if (instance.TryGetComponent(out CharacterController cc))
+            cachedCharControllers[instance] = cc;
+        return instance;
+    }
+
     public GameObject Spawn(GameObject prefab, Vector3 position, Quaternion rotation)
     {
         if (prefab == null) return null;
@@ -64,12 +99,11 @@ public class ObjectPoolManager : MonoBehaviour
 
         if (instance == null)
         {
-            instance = Instantiate(prefab, position, rotation, poolContainer);
-            instanceToPrefab[instance] = prefab;
+            instance = CreatePooledInstance(prefab, position, rotation);
         }
         else
         {
-            if (instance.TryGetComponent(out CharacterController cc))
+            if (cachedCharControllers.TryGetValue(instance, out CharacterController cc) && cc != null)
             {
                 bool wasEnabled = cc.enabled;
                 cc.enabled = false;
@@ -85,10 +119,10 @@ public class ObjectPoolManager : MonoBehaviour
         instance.SetActive(true);
         activeInstances.Add(instance);
 
-        IPoolable[] poolables = instance.GetComponents<IPoolable>();
-        for (int i = 0; i < poolables.Length; i++)
+        if (cachedPoolables.TryGetValue(instance, out IPoolable[] poolables))
         {
-            poolables[i].OnSpawnFromPool();
+            for (int i = 0; i < poolables.Length; i++)
+                poolables[i].OnSpawnFromPool();
         }
 
         return instance;
@@ -107,10 +141,10 @@ public class ObjectPoolManager : MonoBehaviour
         if (!activeInstances.Remove(instance))
             return;
 
-        IPoolable[] poolables = instance.GetComponents<IPoolable>();
-        for (int i = 0; i < poolables.Length; i++)
+        if (cachedPoolables.TryGetValue(instance, out IPoolable[] poolables))
         {
-            poolables[i].OnReturnToPool();
+            for (int i = 0; i < poolables.Length; i++)
+                poolables[i].OnReturnToPool();
         }
 
         instance.SetActive(false);
@@ -127,12 +161,16 @@ public class ObjectPoolManager : MonoBehaviour
     {
         if (activeInstances.Count == 0) return;
 
-        List<GameObject> snapshot = new List<GameObject>(activeInstances);
-        for (int i = 0; i < snapshot.Count; i++)
+        despawnBuffer.Clear();
+        foreach (GameObject obj in activeInstances)
+            despawnBuffer.Add(obj);
+
+        for (int i = 0; i < despawnBuffer.Count; i++)
         {
-            if (snapshot[i] != null)
-                Despawn(snapshot[i]);
+            if (despawnBuffer[i] != null)
+                Despawn(despawnBuffer[i]);
         }
+        despawnBuffer.Clear();
         activeInstances.Clear();
     }
 
@@ -145,7 +183,7 @@ public class ObjectPoolManager : MonoBehaviour
         {
             if (obj == null) continue;
 
-            if (obj.TryGetComponent(out CharacterController cc))
+            if (cachedCharControllers.TryGetValue(obj, out CharacterController cc) && cc != null)
             {
                 bool wasEnabled = cc.enabled;
                 cc.enabled = false;

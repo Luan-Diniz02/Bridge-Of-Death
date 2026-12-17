@@ -25,6 +25,10 @@ public class PlayerMovement : MonoBehaviour
         public float speedBoostFootstepPitch;
     }
 
+    private static readonly int AnimSpeedHash = Animator.StringToHash("Speed");
+    private static readonly int AnimJumpHash = Animator.StringToHash("Jump");
+    private static readonly int AnimSliderHash = Animator.StringToHash("Slider");
+
     private CharacterController characterController;
     private Animator animator;
     private CameraController cameraController;
@@ -143,7 +147,7 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        if (animator != null) animator.SetFloat("Speed", 1f);
+        if (animator != null) animator.SetFloat(AnimSpeedHash, 1f);
         UpdateFootstepAudio(hasSpeedBoost);
 
         Vector3 cameraForward = cameraController.GetCameraForwardDirection();
@@ -230,8 +234,8 @@ public class PlayerMovement : MonoBehaviour
 
         if (animator != null)
         {
-            animator.ResetTrigger("Slider");
-            animator.SetTrigger("Jump");
+            animator.ResetTrigger(AnimSliderHash);
+            animator.SetTrigger(AnimJumpHash);
         }
     }
 
@@ -240,8 +244,8 @@ public class PlayerMovement : MonoBehaviour
         isSliding = true;
         if (animator != null)
         {
-            animator.ResetTrigger("Jump");
-            animator.SetTrigger("Slider");
+            animator.ResetTrigger(AnimJumpHash);
+            animator.SetTrigger(AnimSliderHash);
         }
 
         if (characterController != null && originalControllerHeight > 0f)
@@ -294,7 +298,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void StopIdleFeedback()
     {
-        if (animator != null) animator.SetFloat("Speed", 0f);
+        if (animator != null) animator.SetFloat(AnimSpeedHash, 0f);
         if (audioSource != null && audioSource.isPlaying) audioSource.Stop();
     }
 }

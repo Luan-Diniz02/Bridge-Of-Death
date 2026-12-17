@@ -145,25 +145,21 @@ public class Collectibles : MonoBehaviour, IPoolable
         {
             case CollectibleType.Coin:
                 player.AddCoins(1);
-                Debug.Log($"Player {player.PlayerIndex + 1} coletou 1 moeda!");
                 break;
-                
+
             case CollectibleType.SpeedBoost:
-                Debug.Log("Speed Boost ativado!");
                 player.ApplySpeedBoost(duration, effectValue);
                 break;
-                
+
             case CollectibleType.Shield:
-                Debug.Log("Shield ativado!");
                 player.ApplyShield(duration);
                 break;
-                
+
             case CollectibleType.Heal:
-                if(player.GetCurrentHealth() < player.GetMaxHealth())
+                if (player.GetCurrentHealth() < player.GetMaxHealth())
                 {
                     player.HealPlayer((int)effectValue);
                 }
-                Debug.Log("Heal ativado!");
                 break;
         }
     }

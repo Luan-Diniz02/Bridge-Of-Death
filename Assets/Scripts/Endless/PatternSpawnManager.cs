@@ -51,6 +51,23 @@ public class PatternSpawnManager : MonoBehaviour
         EnsurePatterns();
     }
 
+    private void Start()
+    {
+        // Pré-aquece os pools uma única vez (P1) durante o menu para eliminar engasgos no primeiro spawn
+        if (playerIndex == 0 && ObjectPoolManager.Instance != null)
+        {
+            ObjectPoolManager.Instance.EnsurePrewarmed(coinPrefab, 60);
+            ObjectPoolManager.Instance.EnsurePrewarmed(barricadePrefab, 8);
+            ObjectPoolManager.Instance.EnsurePrewarmed(lowConcreteBarrierPrefab, 10);
+            ObjectPoolManager.Instance.EnsurePrewarmed(highBarrierPrefab, 10);
+            ObjectPoolManager.Instance.EnsurePrewarmed(fullBlockerPrefab, 12);
+            ObjectPoolManager.Instance.EnsurePrewarmed(zombiePrefab, 10);
+            ObjectPoolManager.Instance.EnsurePrewarmed(shieldPrefab, 3);
+            ObjectPoolManager.Instance.EnsurePrewarmed(speedBoostPrefab, 3);
+            ObjectPoolManager.Instance.EnsurePrewarmed(healPrefab, 3);
+        }
+    }
+
     private void Update()
     {
         if (!isSpawning) return;

@@ -14,6 +14,7 @@ public class DistanceView : MonoBehaviour
     private PlayerController playerController;
     private float recordToBeat = 0f;
     private bool recordBeatenNotified = false;
+    private int lastDisplayedMeters = -1;
 
     void Start()
     {
@@ -45,7 +46,12 @@ public class DistanceView : MonoBehaviour
         }
 
         float distanceTravelled = playerController.DistanceTravelled;
-        distanceText.text = $"{distanceTravelled:F0} m";
+        int currentMeters = Mathf.FloorToInt(distanceTravelled);
+        if (currentMeters != lastDisplayedMeters)
+        {
+            lastDisplayedMeters = currentMeters;
+            distanceText.SetText("{0} m", currentMeters);
+        }
 
         bool isSingle = GameSettings.Instance == null || !GameSettings.Instance.IsTwoPlayerMode;
         if (isSingle && !recordBeatenNotified && recordToBeat > 0f && distanceTravelled > recordToBeat)
