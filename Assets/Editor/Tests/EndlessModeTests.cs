@@ -1,0 +1,114 @@
+using NUnit.Framework;
+using UnityEngine;
+
+public class EndlessModeTests
+{
+    [TearDown]
+    public void TearDown()
+    {
+        HighScoreManager.ResetRecords();
+    }
+
+    [Test]
+    public void LastManStanding_SurvivorAhead_WinsImmediately()
+    {
+        int winner = MultiplayerMatchManager.EvaluateLastManStandingWinner(
+            p1Dead: true, p1Dist: 420f, p1Score: 50,
+            p2Dead: false, p2Dist: 480f, p2Score: 30,
+            out bool shouldEnd);
+
+        Assert.IsTrue(shouldEnd);
+        Assert.AreEqual(1, winner);
+    }
+
+    [Test]
+    public void LastManStanding_SurvivorBehind_ContinuesChasing()
+    {
+        int winner = MultiplayerMatchManager.EvaluateLastManStandingWinner(
+            p1Dead: true, p1Dist: 500f, p1Score: 50,
+            p2Dead: false, p2Dist: 420f, p2Score: 60,
+            out bool shouldEnd);
+
+        Assert.IsFalse(shouldEnd);
+        Assert.AreEqual(-1, winner);
+    }
+
+    [Test]
+    public void LastManStanding_BothDead_HigherDistanceWins()
+    {
+        int winner = MultiplayerMatchManager.EvaluateLastManStandingWinner(
+            p1Dead: true, p1Dist: 610f, p1Score: 20,
+            p2Dead: true, p2Dist: 540f, p2Score: 90,
+            out bool shouldEnd);
+
+        Assert.IsTrue(shouldEnd);
+        Assert.AreEqual(0, winner);
+    }
+
+    [Test]
+    public void HighScore_UpdatesOnlyWhenBeaten()
+    {
+        HighScoreManager.ResetRecords();
+
+        bool first = HighScoreManager.TrySaveRecord(320f, 45);
+        Assert.IsTrue(first);
+        Assert.AreEqual(320f, HighScoreManager.BestDistance, 0.01f);
+
+        bool lower = HighScoreManager.TrySaveRecord(200f, 30);
+        Assert.IsFalse(lower);
+        Assert.AreEqual(320f, HighScoreManager.BestDistance, 0.01f);
+
+        bool higher = HighScoreManager.TrySaveRecord(510f, 80);
+        Assert.IsTrue(higher);
+        Assert.AreEqual(510f, HighScoreManager.BestDistance, 0.01f);
+        Assert.AreEqual(80, HighScoreManager.BestScore);
+    }
+
+    [Test]
+    public void FallbackPatterns_AllValidAndNonEmpty()
+    {
+        ObstaclePatternData[] patterns = ObstaclePatternData.BuildFallbackPatterns();
+        Assert.IsNotNull(patterns);
+        Assert.GreaterOrEqual(patterns.Length, 5);
+
+        foreach (var p in patterns)
+        {
+            Assert.IsNotNull(p);
+            Assert.Greater(p.patternLength, 0f);
+            Assert.IsNotNull(p.elements);
+            Assert.Greater(p.elements.Length, 0);
+            Object.DestroyImmediate(p);
+        }
+    }
+
+    [Test]
+    public void PlayerController_FloatingOriginShift_PreservesDistanceAndSpeedCap()
+    {
+        GameObject go = new GameObject("TestPlayer");
+        go.transform.position = new Vector3(-6.6f, 0f, 200f);
+        PlayerController player = go.AddComponent<PlayerController>();
+        player.Initialize(0, -6.6f, false);
+
+        // Simula movimento de 1000m em -Z
+        go.transform.position = new Vector3(-6.6f, 0f, -800f);
+        float distBefore = player.DistanceTravelled;
+        Assert.AreEqual(1000f, distBefore, 0.1f);
+
+        // Aplica Floating Origin shift (+800 em Z)
+        player.ApplyOriginShift(new Vector3(0f, 0f, 800f));
+        Assert.AreEqual(0f, go.transform.position.z, 0.01f);
+        Assert.AreEqual(distBefore, player.DistanceTravelled, 0.1f);
+
+        // Continua correndo mais 250m em -Z
+        go.transform.position = new Vector3(-6.6f, 0f, -250f);
+        Assert.AreEqual(1250f, player.DistanceTravelled, 0.1f);
+
+        // Valida teto de velocidade (maxSpeed)
+        for (int i = 0; i < 500; i++)
+            player.AdvanceSpeedStep();
+
+        Assert.LessOrEqual(player.CurrentSpeed, player.MaxSpeed + 0.001f);
+
+        Object.DestroyImmediate(go);
+    }
+}
