@@ -284,9 +284,6 @@ public class MultiplayerMatchManager : MonoBehaviour
             if (p != null) p.StopPlayer();
         }
 
-        foreach (var spawner in FindObjectsByType<SpawnManager>(FindObjectsSortMode.None))
-            spawner.StopSpawning();
-
         foreach (var ps in FindObjectsByType<PatternSpawnManager>(FindObjectsSortMode.None))
             ps.StopSpawning();
 
@@ -350,12 +347,6 @@ public class MultiplayerMatchManager : MonoBehaviour
         foreach (var p in players)
         {
             if (p != null) p.StopPlayer();
-        }
-
-        SpawnManager[] spawners = FindObjectsByType<SpawnManager>(FindObjectsSortMode.None);
-        foreach (var spawner in spawners)
-        {
-            spawner.StopSpawning();
         }
 
         PatternSpawnManager[] patternSpawners = FindObjectsByType<PatternSpawnManager>(FindObjectsSortMode.None);

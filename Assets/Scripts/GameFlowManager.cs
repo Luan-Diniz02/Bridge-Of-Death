@@ -34,10 +34,8 @@ public class GameFlowManager : MonoBehaviour
     [Header("Gerenciadores da Cena")]
     [SerializeField] private LevelCompleted singlePlayerLevelCompleted;
     [SerializeField] private MultiplayerMatchManager multiplayerMatchManager;
-    [SerializeField] private GameObject track1SpawnersRoot;
-    [SerializeField] private GameObject track2SpawnersRoot;
 
-    [Header("Modo Infinite Runner (Opcional)")]
+    [Header("Modo Infinite Runner")]
     [SerializeField] private InfiniteBridgeManager infiniteBridgeManager;
     [SerializeField] private PatternSpawnManager track1PatternSpawner;
     [SerializeField] private PatternSpawnManager track2PatternSpawner;
@@ -62,9 +60,6 @@ public class GameFlowManager : MonoBehaviour
         }
         Instance = this;
 
-        // Mantém spawners desativados até o fim da contagem regressiva
-        if (track1SpawnersRoot != null) track1SpawnersRoot.SetActive(false);
-        if (track2SpawnersRoot != null) track2SpawnersRoot.SetActive(false);
         if (countdownOverlay != null) countdownOverlay.SetActive(false);
     }
 
@@ -103,8 +98,6 @@ public class GameFlowManager : MonoBehaviour
             GameSettings.Instance.SplitScreenEnabled = false;
         }
 
-        if (track1SpawnersRoot != null) track1SpawnersRoot.SetActive(false);
-        if (track2SpawnersRoot != null) track2SpawnersRoot.SetActive(false);
         if (track1PatternSpawner != null) track1PatternSpawner.ResetSpawner();
         if (track2PatternSpawner != null) track2PatternSpawner.ResetSpawner();
         if (ObjectPoolManager.Instance != null) ObjectPoolManager.Instance.DespawnAllActive();
@@ -300,12 +293,6 @@ public class GameFlowManager : MonoBehaviour
 
         if (infiniteBridgeManager != null)
             infiniteBridgeManager.SetRunning(true);
-
-        if (track1PatternSpawner == null)
-        {
-            if (track1SpawnersRoot != null) track1SpawnersRoot.SetActive(true);
-            if (track2SpawnersRoot != null) track2SpawnersRoot.SetActive(isMultiplayer);
-        }
 
         if (PlayerManager.Instance != null)
         {
