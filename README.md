@@ -1,4 +1,4 @@
-# 🌉 Bridge of Death: Sobreviva ou Morra Tentando
+# Bridge of Death: Sobreviva ou Morra Tentando
 
 [![Versão](https://img.shields.io/badge/Vers%C3%A3o-2.0-purple.svg)]()
 [![Unity](https://img.shields.io/badge/Unity-6000.3.25f1-lightgrey.svg)](https://unity.com/)
@@ -12,16 +12,16 @@
   <img src="docs/gif/gameplay.gif" alt="Gameplay de Bridge of Death" width="760" />
 </p>
 
-## 📖 Sobre o Projeto
+## Sobre o Projeto
 **Bridge of Death** é um jogo 3D de sobrevivência e percurso (*runner* em 3 faixas) para desktop (Windows e Linux), com suporte a **Single Player** e **Multijogador Local (Split-Screen Vertical)**. O jogador é desafiado a atravessar a tensa **Ponte São Félix** até a **Nova Marabá**, sobrevivendo a um surto viral no ano de 2026 ao longo de um trajeto de **2,1 km**. O foco central é a gestão de recursos, reflexos rápidos para desvio de obstáculos e sobrevivência progressiva.
 
-## ✨ Novidades da Versão 2.0
+## Novidades da Versão 2.0
 * **Multijogador Local Split-Screen Vertical (Competitivo):** 2 jogadores disputam lado a lado nos dois sentidos da Ponte São Félix, com spawns independentes, HUD própria (vida, moedas e barras de power-ups), seleção individual de personagem para o Jogador 2 e tela comparativa de resultado com destaque de vencedor.
 * **Cena Unificada (`Game.unity`) com Menu Integrado na Ponte:** transição cinematográfica de câmera (Cinemachine 3) direto do menu inicial para a corrida sem tela de carregamento, preview 3D ao vivo ao trocar de personagem na Loja e **contagem regressiva (`3, 2, 1, GO!`)** antes da largada.
 * **Controles Simultâneos:** suporte nativo a teclado compartilhado (`WASD` + Setas) e Gamepads sem conflito de dispositivos.
 * **Polimento Visual, Animações e Arquitetura:** reforço de contraste nos menus (`ContrastBackdrop`), transição suave de dano (`Hit → Running`) nos 4 personagens e organização modular da cena com *Prefab Variants*.
 
-## 🎮 Jogabilidade e Mecânicas
+## Jogabilidade e Mecânicas
 O objetivo principal é alcançar o final do percurso gerenciando vida, power-ups e velocidade crescente.
 
 * **Modos de Jogo:**
@@ -39,7 +39,7 @@ O objetivo principal é alcançar o final do percurso gerenciando vida, power-up
 * **Pontuação e Economia Persistente:** Ao concluir a fase ou morrer, o jogo calcula a recompensa total em moedas somando moedas coletadas, bônus por vidas restantes (`+5` por vida) e bônus por zumbis derrotados (`+10` por abate), salvando o progresso via `PlayerPrefs`.
 * **Personagens Jogáveis:** Três sobreviventes inspirados na própria equipe com atributos distintos: **Luan (Diniz)** *(personagem inicial)*, **Frank** e **Saulo** *(desbloqueáveis na Loja, com preview 3D ao vivo na ponte)*.
 
-## 📸 Capturas de Tela
+## Capturas de Tela
 
 | Menu Inicial | Modo Multijogador (Split-Screen Vertical) |
 | :---: | :---: |
@@ -54,7 +54,7 @@ O objetivo principal é alcançar o final do percurso gerenciando vida, power-up
   <sub><em>Tela de Fim de Partida com estatísticas e cálculo de bônus de moedas</em></sub>
 </p>
 
-## ⌨️ Controles
+## Controles
 
 | Ação | Jogador 1 | Jogador 2 (Split-Screen) |
 | :--- | :--- | :--- |
@@ -65,22 +65,22 @@ O objetivo principal é alcançar o final do percurso gerenciando vida, power-up
 
 > *Nota: Ambos os jogadores podem jogar simultaneamente no mesmo teclado (`WASD` + Setas). Caso apenas 1 Gamepad esteja conectado, o Jogador 2 pode utilizá-lo automaticamente junto das setas direcionais.*
 
-## 🛠️ Arquitetura Técnica e Tecnologias
+## Arquitetura Técnica e Tecnologias
 Este projeto foi desenvolvido do zero na **Unity (`6000.3.25f1`)** utilizando **C#**, aplicando princípios **SOLID** e padrão de *Managers* para manter o código modular e extensível.
 
-### 📦 Stack e Recursos da Engine
+### Stack e Recursos da Engine
 * **Universal Render Pipeline (URP 17.3.0):** Renderização 3D otimizada com pós-processamento e materiais customizados.
 * **Unity Input System (`1.20.0`):** Leitura de controles via *Input Actions* (`Player_Input.inputactions`), com instâncias isoladas por jogador em Split-Screen para permitir uso simultâneo do mesmo teclado e Gamepads sem conflito.
 * **Cinemachine (`3.1.4`):** Controle suave de câmera em terceira pessoa, câmera de morte (`ActivateDeathCamera`) e suporte a Split-Screen Vertical com `OutputChannels` (`Channel01` e `Channel02`) independentes.
 * **TextMeshPro & UGUI:** Menus responsivos, loja de personagens, HUD de vida, moedas, distância percorrida (`DistanceView`), barras temporizadoras de power-ups (`BarManager`) e tela de estatísticas.
 * **AudioMixer (`MainAudioMixer.mixer`):** Controle independente de volume para efeitos sonoros e trilha sonora, alternando automaticamente entre música do Menu e do *Gameplay* e silenciando efeitos sonoros em pausas/menus.
 
-### 🧠 Integração com IA e Ferramentas Externas
+### Integração com IA e Ferramentas Externas
 * **Modelagem 3D Original:** Para garantir identidade visual própria, os personagens foram gerados com auxílio de Inteligência Artificial utilizando **Meshy AI** e **Tripo 3D**.
 * **Animações Dinâmicas:** Uso do **Mixamo** para 6 animações base (*Idle, Run, Jump, Slide, Hit/Damage, Death*), orquestradas por *Animator Controllers* com parâmetros de transição (`float`/`trigger`/`bool`).
 * **Materiais e Cenários:** Texturas realistas para asfalto, concreto, metal e água integradas via Unity Asset Store e configuradas nos *Materials* do cenário da ponte.
 
-### ⚙️ Lógica e Scripts Principais (`Assets/Scripts/`)
+### Lógica e Scripts Principais (`Assets/Scripts/`)
 * **Jogabilidade e Entidades:**
   * `PlayerController.cs`, `LaneController.cs` e `PlayerManager.cs`: Movimentação em faixas com centro configurável por pista (`SetCenterLaneX`), pulo, aceleração progressiva, vida/estatísticas individuais por jogador, corrotinas de power-ups, *spawn* dos personagens selecionados e pareamento de input para 1 ou 2 jogadores.
   * `EnemyController.cs` e `ObstacleController.cs`: IA de troca aleatória de faixas restrita à própria pista, salto sobre obstáculos, detecção direta por `PlayerController`, *knockback* ao ser derrotado com escudo e contabilização individual de abates.
@@ -96,7 +96,7 @@ Este projeto foi desenvolvido do zero na **Unity (`6000.3.25f1`)** utilizando **
 * **Menus e Configurações (`Assets/Scripts/Settings/`):**
   * `MenuManager.cs`, `ISettingsManager.cs`, `AudioSettingsManager.cs`, `VideoSettingsManager.cs` e `SettingsDataManager.cs`: Navegação entre menus (Jogar, Loja, Configurações, Créditos e Sair) e persistência de áudio, tela cheia, resolução dinâmica e contador de FPS.
 
-## 🚀 Como Jogar
+## Como Jogar
 1. Acesse a aba **Releases** na lateral direita deste repositório.
 2. Faça o *download* do arquivo compactado da versão jogável (`v2.0`) correspondente ao seu sistema operacional.
 3. Extraia o conteúdo para uma pasta no seu computador.
@@ -104,7 +104,7 @@ Este projeto foi desenvolvido do zero na **Unity (`6000.3.25f1`)** utilizando **
    * **Windows:** Execute `Bridge-Of-Death.exe` (ou `BridgeOfDeath.exe`, conforme o pacote da release).
    * **Linux:** Dê permissão de execução (`chmod +x Bridge-Of-Death.x86_64`) e execute o binário.
 
-## 💻 Como Executar no Editor (Desenvolvimento)
+## Como Executar no Editor (Desenvolvimento)
 1. Clone este repositório:
    ```bash
    git clone https://github.com/Luan-Diniz02/Bridge-Of-Death.git
@@ -112,7 +112,7 @@ Este projeto foi desenvolvido do zero na **Unity (`6000.3.25f1`)** utilizando **
 2. Abra o projeto pelo **Unity Hub** utilizando a versão **Unity `6000.3.25f1`** (ou compatível da linha 6000.3).
 3. Abra a cena principal unificada em `Assets/Scenes/Game.unity` e pressione **Play**.
 
-## 👥 Equipe de Desenvolvimento
+## Equipe de Desenvolvimento
 Projeto desenvolvido como aplicação prática da disciplina de **Projetos em Engenharia** na **UNIFESSPA**.
 * **Desenvolvedores:** Frank Fábio Santos da Silva, Luan Pereira Diniz e Saulo Gomes Martins.
 * **Orientador:** Prof. Manoel Ribeiro Filho.
