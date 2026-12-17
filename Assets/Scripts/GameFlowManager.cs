@@ -113,6 +113,11 @@ public class GameFlowManager : MonoBehaviour
             infiniteBridgeManager.ResetBridge();
             infiniteBridgeManager.SetRunning(false);
         }
+
+        if (DynamicWeatherAndTimeManager.Instance != null)
+        {
+            DynamicWeatherAndTimeManager.Instance.ResetToStart();
+        }
         if (gameplayCanvasRoot != null) gameplayCanvasRoot.SetActive(false);
         if (menuCanvasRoot != null) menuCanvasRoot.SetActive(true);
         if (countdownOverlay != null) countdownOverlay.SetActive(false);
@@ -187,6 +192,11 @@ public class GameFlowManager : MonoBehaviour
         {
             infiniteBridgeManager.ResetBridge();
             infiniteBridgeManager.SetRunning(false);
+        }
+
+        if (DynamicWeatherAndTimeManager.Instance != null)
+        {
+            DynamicWeatherAndTimeManager.Instance.ResetToStart();
         }
 
         // Spawna jogadores em Idle (parados) na largada

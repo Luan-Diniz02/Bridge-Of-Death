@@ -32,6 +32,9 @@ public class InfiniteBridgeManager : MonoBehaviour
     private readonly Queue<ActiveChunkEntry> activeChunks = new Queue<ActiveChunkEntry>();
     private readonly Queue<Transform> normalPool = new Queue<Transform>();
     private readonly Queue<Transform> archPool = new Queue<Transform>();
+    private readonly List<Light> cachedChunkLights = new List<Light>();
+    private readonly List<float> cachedChunkLightBaseIntensities = new List<float>();
+    private float currentStreetlampFactor = 1f;
 
     private float nextSpawnZ;
     private int normalSpawnedSinceArch = 0;
@@ -145,9 +148,45 @@ public class InfiniteBridgeManager : MonoBehaviour
         {
             GameObject obj = Instantiate(prefab, chunksParent);
             obj.name = $"{baseName}_{pool.Count + 1}";
+            RegisterChunkLights(obj);
             obj.SetActive(false);
             pool.Enqueue(obj.transform);
         }
+    }
+
+    private void RegisterChunkLights(GameObject chunkObj)
+    {
+        Light[] lights = chunkObj.GetComponentsInChildren<Light>(true);
+        for (int i = 0; i < lights.Length; i++)
+        {
+            Light l = lights[i];
+            if (l == null || !l.enabled) continue;
+            cachedChunkLights.Add(l);
+            cachedChunkLightBaseIntensities.Add(l.intensity);
+            ApplyLampFactorToLight(l, l.intensity, currentStreetlampFactor);
+        }
+    }
+
+    /// <summary>
+    /// Controla a intensidade das luzes dos postes em todos os chunks (0 = desligado de dia, 1 = noite/tempestade).
+    /// </summary>
+    public void SetStreetlampsFactor(float factor)
+    {
+        currentStreetlampFactor = Mathf.Clamp01(factor);
+        for (int i = 0; i < cachedChunkLights.Count; i++)
+        {
+            Light l = cachedChunkLights[i];
+            if (l == null) continue;
+            ApplyLampFactorToLight(l, cachedChunkLightBaseIntensities[i], currentStreetlampFactor);
+        }
+    }
+
+    private static void ApplyLampFactorToLight(Light l, float baseIntensity, float factor)
+    {
+        bool shouldBeOn = factor > 0.01f;
+        l.enabled = shouldBeOn;
+        if (shouldBeOn)
+            l.intensity = baseIntensity * factor;
     }
 
     private void SpawnNextChunkInLine()

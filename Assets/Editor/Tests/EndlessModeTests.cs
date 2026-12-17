@@ -155,4 +155,27 @@ public class EndlessModeTests
 
         Object.DestroyImmediate(go);
     }
+
+    [Test]
+    public void DynamicWeather_EvaluatePhaseProgress_TransitionsAndLoopsCleanly()
+    {
+        // Início da fase 0 (Noite Chuvosa): blend deve ser 0
+        DynamicWeatherAndTimeManager.EvaluatePhaseProgress(0f, 5, 250f, 0.3f, out int from0, out int to0, out float blend0);
+        Assert.AreEqual(0, from0);
+        Assert.AreEqual(1, to0);
+        Assert.AreEqual(0f, blend0, 0.001f);
+
+        // Final da fase 0 (230m > 175m): blend deve estar entre 0 e 1
+        DynamicWeatherAndTimeManager.EvaluatePhaseProgress(230f, 5, 250f, 0.3f, out int fromT, out int toT, out float blendT);
+        Assert.AreEqual(0, fromT);
+        Assert.AreEqual(1, toT);
+        Assert.Greater(blendT, 0f);
+        Assert.Less(blendT, 1f);
+
+        // Loop completo (1250m = 5 * 250m): volta para a fase 0
+        DynamicWeatherAndTimeManager.EvaluatePhaseProgress(1250f, 5, 250f, 0.3f, out int fromLoop, out int toLoop, out float blendLoop);
+        Assert.AreEqual(0, fromLoop);
+        Assert.AreEqual(1, toLoop);
+        Assert.AreEqual(0f, blendLoop, 0.001f);
+    }
 }
