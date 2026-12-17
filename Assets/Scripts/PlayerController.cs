@@ -100,6 +100,11 @@ public class PlayerController : MonoBehaviour
     private float nextSpeedIncreaseTime;
     private float accumulatedDistanceOffset = 0f;
 
+    [Header("Áudio de Passos (Pitch por Velocidade)")]
+    [SerializeField] private float minFootstepPitch = 0.95f;
+    [SerializeField] private float maxFootstepPitch = 1.25f;
+    [SerializeField] private float speedBoostFootstepPitch = 1.35f;
+
     // Variáveis para controlar as Corrotinas ativas
     private Coroutine speedBoostCoroutine;
     private Coroutine shieldCoroutine;
@@ -280,7 +285,16 @@ public class PlayerController : MonoBehaviour
         else
         {
             animator.SetFloat("Speed", 1);
-            if(audioSource != null && !audioSource.isPlaying) audioSource.Play();
+            if (audioSource != null)
+            {
+                float speedRatio = maxSpeed > speed ? Mathf.Clamp01((baseSpeed - speed) / (maxSpeed - speed)) : 0f;
+                float targetPitch = Mathf.Lerp(minFootstepPitch, maxFootstepPitch, speedRatio);
+                if (speedMultiplier > 1.01f)
+                    targetPitch = Mathf.Max(targetPitch, speedBoostFootstepPitch);
+
+                audioSource.pitch = Mathf.Lerp(audioSource.pitch, targetPitch, Time.deltaTime * 6f);
+                if (!audioSource.isPlaying) audioSource.Play();
+            }
         }
         return true;
     }

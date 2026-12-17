@@ -13,6 +13,8 @@ public class ObstacleController : MonoBehaviour, IPoolable
 {
     [SerializeField] private ObstacleType obstacleType = ObstacleType.LowJumpable;
     [SerializeField] private AudioClip hitSound;
+    [SerializeField] private float minHitPitch = 0.88f;
+    [SerializeField] private float maxHitPitch = 1.12f;
     private AudioSource audioSource;
     private Renderer[] cachedRenderers;
     private Collider[] cachedColliders;
@@ -75,12 +77,15 @@ public class ObstacleController : MonoBehaviour, IPoolable
         playerController.DamagePlayer();
         SetVisualsAndColliders(false);
 
+        float playedPitch = 1f;
         if (audioSource != null && hitSound != null)
         {
+            playedPitch = Random.Range(minHitPitch, maxHitPitch);
+            audioSource.pitch = playedPitch;
             audioSource.PlayOneShot(hitSound);
         }
 
-        float soundLength = hitSound != null ? hitSound.length : 0f;
+        float soundLength = hitSound != null ? hitSound.length / Mathf.Max(0.1f, playedPitch) : 0f;
         if (ObjectPoolManager.Instance != null && ObjectPoolManager.Instance.IsPooled(gameObject))
         {
             StartCoroutine(DespawnAfterDelay(soundLength));

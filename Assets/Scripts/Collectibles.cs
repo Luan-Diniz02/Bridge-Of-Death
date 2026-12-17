@@ -27,7 +27,14 @@ public class Collectibles : MonoBehaviour, IPoolable
     [SerializeField] private TextMeshProUGUI infoText;
     [Header("Sons")]
     [SerializeField] private AudioClip collectSound;
+    [SerializeField] private float coinComboStartPitch = 0.95f;
+    [SerializeField] private float coinComboPitchStep = 0.05f;
+    [SerializeField] private float coinComboMaxPitch = 1.35f;
+    [SerializeField] private float coinComboWindow = 0.7f;
     private AudioSource audioSource;
+
+    private static readonly float[] lastCoinCollectTimeByPlayer = new float[4];
+    private static readonly int[] coinComboCountByPlayer = new int[4];
     
     [Header("Events")]
     [SerializeField] private UnityEvent onCollect;
@@ -79,22 +86,42 @@ public class Collectibles : MonoBehaviour, IPoolable
             collected = true;
             ApplyEffect(player);
 
+            float playedPitch = 1f;
             if (audioSource != null && collectSound != null)
             {
+                if (collectibleType == CollectibleType.Coin)
+                {
+                    playedPitch = ComputeCoinComboPitch(player.PlayerIndex);
+                }
+                audioSource.pitch = playedPitch;
                 audioSource.PlayOneShot(collectSound);
             }
 
             onCollect.Invoke();
 
-            HideAndDestroyAfterSound();
+            HideAndDestroyAfterSound(playedPitch);
         }
     }
 
-    private void HideAndDestroyAfterSound()
+    private float ComputeCoinComboPitch(int playerIndex)
+    {
+        int slot = Mathf.Clamp(playerIndex, 0, lastCoinCollectTimeByPlayer.Length - 1);
+        float now = Time.time;
+
+        if (now - lastCoinCollectTimeByPlayer[slot] <= coinComboWindow)
+            coinComboCountByPlayer[slot]++;
+        else
+            coinComboCountByPlayer[slot] = 0;
+
+        lastCoinCollectTimeByPlayer[slot] = now;
+        return Mathf.Min(coinComboStartPitch + (coinComboCountByPlayer[slot] * coinComboPitchStep), coinComboMaxPitch);
+    }
+
+    private void HideAndDestroyAfterSound(float playedPitch)
     {
         SetVisualsAndColliders(false);
 
-        float soundLength = collectSound != null ? collectSound.length : 0f;
+        float soundLength = collectSound != null ? collectSound.length / Mathf.Max(0.1f, playedPitch) : 0f;
         if (ObjectPoolManager.Instance != null && ObjectPoolManager.Instance.IsPooled(gameObject))
         {
             StartCoroutine(DespawnAfterDelay(soundLength));

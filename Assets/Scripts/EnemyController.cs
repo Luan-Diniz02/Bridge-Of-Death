@@ -23,6 +23,8 @@ public class EnemyController : MonoBehaviour, IPoolable
     [Header("Sons")]
     [SerializeField] private AudioClip attackSound;
     [SerializeField] private AudioClip deathSound;
+    [SerializeField] private float minAudioPitch = 0.85f;
+    [SerializeField] private float maxAudioPitch = 1.15f;
     private AudioSource audioSource;
 
     [Header("Knockback Settings")]
@@ -308,7 +310,11 @@ public class EnemyController : MonoBehaviour, IPoolable
     private void TriggerEnemyAttack(PlayerController targetPlayer)
     {
         Debug.Log($"Enemy collided with Player {targetPlayer.PlayerIndex + 1}!");
-        if (audioSource != null && attackSound != null) audioSource.PlayOneShot(attackSound);
+        if (audioSource != null && attackSound != null)
+        {
+            audioSource.pitch = Random.Range(minAudioPitch, maxAudioPitch);
+            audioSource.PlayOneShot(attackSound);
+        }
         enemyAnimator.SetFloat("Speed", 0f);
         enemyAnimator.SetTrigger("Attack");
         targetPlayer.DamagePlayer();
@@ -330,7 +336,11 @@ public class EnemyController : MonoBehaviour, IPoolable
 
         speedEnemy = 0f;
         enemyAnimator.SetBool("Dead", true);
-        if (audioSource != null && deathSound != null) audioSource.PlayOneShot(deathSound);
+        if (audioSource != null && deathSound != null)
+        {
+            audioSource.pitch = Random.Range(minAudioPitch, maxAudioPitch);
+            audioSource.PlayOneShot(deathSound);
+        }
 
         if (enemyCollider != null) enemyCollider.enabled = false;
 
