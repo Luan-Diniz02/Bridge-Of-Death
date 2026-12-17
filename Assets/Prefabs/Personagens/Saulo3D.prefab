@@ -302,6 +302,7 @@ MonoBehaviour:
   - -6.6
   - -5.1
   currentLane: 0
+  defaultCenterLaneX: -6.6
 --- !u!82 &3670494047165222572
 AudioSource:
   m_ObjectHideFlags: 0
@@ -415,7 +416,7 @@ MonoBehaviour:
   speedBoostBar: {fileID: 0}
   shieldBar: {fileID: 0}
   powerUpBonus: 1.5
-  speed: 3
+  speed: 5
   jumpForce: 5
   gravity: 10
   allowMovement: 1
@@ -424,5 +425,8 @@ MonoBehaviour:
   dead: 0
   invincibilityDuration: 1.5
   isInvincible: 0
+  onPlayerDeath:
+    m_PersistentCalls:
+      m_Calls: []
   speedIncreaseAmount: 0.1
   speedIncreaseInterval: 1

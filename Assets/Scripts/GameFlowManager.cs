@@ -101,13 +101,7 @@ public class GameFlowManager : MonoBehaviour
         if (track1SpawnersRoot != null) track1SpawnersRoot.SetActive(false);
         if (track2SpawnersRoot != null) track2SpawnersRoot.SetActive(false);
         if (gameplayCanvasRoot != null) gameplayCanvasRoot.SetActive(false);
-        if (menuCanvasRoot != null)
-        {
-            menuCanvasRoot.SetActive(true);
-            if (!menuCanvasRoot.TryGetComponent(out MenuContrastEnhancer enhancer))
-                enhancer = menuCanvasRoot.AddComponent<MenuContrastEnhancer>();
-            enhancer.ApplyContrastEnhancements();
-        }
+        if (menuCanvasRoot != null) menuCanvasRoot.SetActive(true);
         if (countdownOverlay != null) countdownOverlay.SetActive(false);
 
         if (menuManager != null)
