@@ -105,11 +105,22 @@ public class HealthBarController : MonoBehaviour
     {
         if (boundPlayer != null)
         {
+            if (heartContainers == null || heartContainers.Length < boundPlayer.GetMaxHealth())
+            {
+                RebuildContainers(boundPlayer.GetMaxHealth());
+            }
             UpdateHeartsFromValues(boundPlayer.GetCurrentHealth(), boundPlayer.GetMaxHealth());
             return;
         }
 
-        if (PlayerStats.Instance == null || heartContainers == null) return;
+        if (PlayerStats.Instance == null) return;
+
+        int requiredContainers = Mathf.Max((int)PlayerStats.Instance.MaxTotalHealth, (int)PlayerStats.Instance.MaxHealth);
+        if (heartContainers == null || heartContainers.Length < requiredContainers)
+        {
+            RebuildContainers(requiredContainers);
+        }
+
         UpdateHeartsFromValues(PlayerStats.Instance.Health, PlayerStats.Instance.MaxHealth);
     }
 

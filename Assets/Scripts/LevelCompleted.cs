@@ -64,7 +64,13 @@ public class LevelCompleted : MonoBehaviour
 
     private void SetRemainingLives()
     {
-        remainingLives = (int)PlayerStats.Instance.Health;
+        if (subscribedPlayer != null)
+            remainingLives = Mathf.Max(0, subscribedPlayer.GetCurrentHealth());
+        else if (PlayerStats.Instance != null)
+            remainingLives = (int)PlayerStats.Instance.Health;
+        else
+            remainingLives = 0;
+
         livesRemainingText.text = remainingLives.ToString();
     }
 

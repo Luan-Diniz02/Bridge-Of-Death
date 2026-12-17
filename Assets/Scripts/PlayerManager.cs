@@ -42,17 +42,22 @@ public class PlayerManager : MonoBehaviour
             return;
         }
         Instance = this;
+        EnsureCharacterSelection();
     }
-    
-    void Start()
+
+    private void EnsureCharacterSelection()
     {
-        // Garante que CharacterSelection existe
         if (CharacterSelection.Instance == null)
         {
             GameObject selectionObj = new GameObject("CharacterSelection");
             selectionObj.AddComponent<CharacterSelection>();
         }
-        
+    }
+
+    void Start()
+    {
+        EnsureCharacterSelection();
+
         if (spawnOnStart && GameFlowManager.Instance == null)
         {
             SpawnPlayers();
@@ -148,6 +153,8 @@ public class PlayerManager : MonoBehaviour
     /// </summary>
     private GameObject GetPlayerPrefab(int playerIndex)
     {
+        EnsureCharacterSelection();
+
         // Player 2 em Split Screen - usa seleção separada
         if (playerIndex == 1 && CharacterSelection.Instance != null)
         {
