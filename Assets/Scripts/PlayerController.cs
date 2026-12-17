@@ -64,6 +64,15 @@ public class PlayerController : MonoBehaviour
     private Vector3 originalControllerCenter;
     private Coroutine slideCoroutine;
 
+    [Header("Responsividade de Input")]
+    [SerializeField] private float jumpBufferDuration = 0.15f;
+    [SerializeField] private float coyoteTimeDuration = 0.08f;
+    [SerializeField] private float inputAxisDeadzone = 0.5f;
+    private float jumpBufferTimer = 0f;
+    private float coyoteTimer = 0f;
+    private int lastInputX = 0;
+    private int lastInputY = 0;
+
     public bool IsSliding => isSliding;
 
     [Header("Configurações de vida")]
@@ -180,6 +189,10 @@ public class PlayerController : MonoBehaviour
         else
         {
             DisableInput();
+            lastInputX = 0;
+            lastInputY = 0;
+            jumpBufferTimer = 0f;
+            coyoteTimer = 0f;
             if (animator != null) animator.SetFloat("Speed", 0f);
             if (audioSource != null && audioSource.isPlaying) audioSource.Stop();
         }
@@ -276,56 +289,102 @@ public class PlayerController : MonoBehaviour
     {
         if (characterController.isGrounded)
         {
+            coyoteTimer = coyoteTimeDuration;
             if (verticalVelocity < 0) verticalVelocity = -2f;
         }
         else
         {
+            coyoteTimer = Mathf.Max(0f, coyoteTimer - Time.deltaTime);
             verticalVelocity -= gravity * Time.deltaTime;
+        }
+
+        if (jumpBufferTimer > 0f)
+        {
+            jumpBufferTimer = Mathf.Max(0f, jumpBufferTimer - Time.deltaTime);
+            if (characterController.isGrounded || coyoteTimer > 0f)
+            {
+                ExecuteJump();
+            }
         }
     }
 
     public void OnMove(InputAction.CallbackContext context)
     {
+        if (context.canceled)
+        {
+            lastInputX = 0;
+            lastInputY = 0;
+            return;
+        }
+
         if (!context.performed || dead || !allowMovement) return;
 
         Vector2 input = context.ReadValue<Vector2>();
 
-        if (input.y > 0f) Jump();
-        else if (input.y < 0f) Slider();
+        int currX = input.x > inputAxisDeadzone ? 1 : (input.x < -inputAxisDeadzone ? -1 : 0);
+        int currY = input.y > inputAxisDeadzone ? 1 : (input.y < -inputAxisDeadzone ? -1 : 0);
 
-        if (Mathf.Abs(input.x) > 0f && !laneController.IsChangingLane)
+        // Detecção por borda de subida em cada eixo separadamente (evita disparos duplicados ao combinar teclas)
+        if (currY != lastInputY)
+        {
+            if (currY > 0) BufferJump();
+            else if (currY < 0) Slider();
+        }
+
+        // Permite troca de faixa imediata (incluindo toque duplo rápido ou reversão no meio da transição)
+        if (currX != lastInputX && currX != 0)
         {
             Vector3 cameraRight = cameraController.GetCameraRightDirection();
-            
             float dotProduct = Vector3.Dot(cameraRight, Vector3.right);
-            int direction = 0;
+            int direction = currX < 0
+                ? (dotProduct > 0 ? -1 : 1)
+                : (dotProduct > 0 ? 1 : -1);
 
-            if (input.x < 0) direction = (dotProduct > 0) ? -1 : 1;
-            else if (input.x > 0) direction = (dotProduct > 0) ? 1 : -1;
+            laneController.MoveLane(direction);
+        }
 
-            if (direction != 0) laneController.MoveLane(direction);
+        lastInputX = currX;
+        lastInputY = currY;
+    }
+
+    private void BufferJump()
+    {
+        jumpBufferTimer = jumpBufferDuration;
+        if (characterController != null && (characterController.isGrounded || coyoteTimer > 0f))
+        {
+            ExecuteJump();
         }
     }
 
-    private void Jump()
+    private void ExecuteJump()
     {
-        if (characterController.isGrounded)
+        jumpBufferTimer = 0f;
+        coyoteTimer = 0f;
+
+        if (isSliding) EndSlide();
+        verticalVelocity = jumpForce;
+
+        if (animator != null)
         {
-            if (isSliding) EndSlide();
-            verticalVelocity = jumpForce;
-            if (animator != null) animator.SetTrigger("Jump");
+            animator.ResetTrigger("Slider");
+            animator.SetTrigger("Jump");
         }
     }
 
     private void Slider()
     {
-        if (isSliding || dead || !allowMovement) return;
+        if (dead || !allowMovement) return;
+
+        // Cancela buffer de pulo caso o jogador decida mergulhar para o slide
+        jumpBufferTimer = 0f;
 
         // Fast-fall se o jogador apertar Slide no ar (responsividade estilo Subway Surfers)
-        if (characterController != null && !characterController.isGrounded && verticalVelocity > -jumpForce)
+        if (characterController != null && !characterController.isGrounded && verticalVelocity > -jumpForce * 1.4f)
         {
-            verticalVelocity = -jumpForce * 1.25f;
+            verticalVelocity = -jumpForce * 1.4f;
         }
+
+        if (isSliding) return;
 
         if (slideCoroutine != null) StopCoroutine(slideCoroutine);
         slideCoroutine = StartCoroutine(SlideCoroutine());
@@ -334,7 +393,11 @@ public class PlayerController : MonoBehaviour
     private IEnumerator SlideCoroutine()
     {
         isSliding = true;
-        if (animator != null) animator.SetTrigger("Slider");
+        if (animator != null)
+        {
+            animator.ResetTrigger("Jump");
+            animator.SetTrigger("Slider");
+        }
 
         if (characterController != null && originalControllerHeight > 0f)
         {
@@ -477,6 +540,7 @@ public class PlayerController : MonoBehaviour
         runtimeActionMap = runtimeInputActions.FindActionMap(actionMapName, true);
         runtimeMoveAction = runtimeActionMap.FindAction("Move", true);
         runtimeMoveAction.performed += OnMove;
+        runtimeMoveAction.canceled += OnMove;
         runtimeActionMap.Enable();
     }
 
@@ -485,6 +549,7 @@ public class PlayerController : MonoBehaviour
         if (runtimeMoveAction != null)
         {
             runtimeMoveAction.performed -= OnMove;
+            runtimeMoveAction.canceled -= OnMove;
             runtimeMoveAction = null;
         }
 

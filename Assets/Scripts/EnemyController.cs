@@ -45,8 +45,10 @@ public class EnemyController : MonoBehaviour, IPoolable
     private float nextLaneChangeTime;
     
     [Header("Detecção Antecipada de Obstáculos Altos")]
-    [SerializeField] private float obstacleLookAheadDistance = 4.5f;
+    [SerializeField] private float obstacleLookAheadDistance = 7.5f;
+    [SerializeField] private float obstacleScanInterval = 0.06f;
     private float nextObstacleScanTime;
+    private readonly RaycastHit[] obstacleHitBuffer = new RaycastHit[8];
 
     private bool isDead = false;
     private float initialSpeedEnemy;
@@ -162,33 +164,63 @@ public class EnemyController : MonoBehaviour, IPoolable
     }
 
     /// <summary>
-    /// Detecta obstáculos altos ou muros à frente para o zumbi tentar desviar de faixa antecipadamente.
+    /// Detecta obstáculos altos ou muros à frente (atravessando moedas/coletáveis)
+    /// e escolhe proativamente uma faixa livre para desviar.
     /// </summary>
     private void CheckObstacleAhead()
     {
-        if (Time.time < nextObstacleScanTime || laneController.IsChangingLane) return;
-        nextObstacleScanTime = Time.time + 0.15f;
+        if (Time.time < nextObstacleScanTime) return;
+        nextObstacleScanTime = Time.time + obstacleScanInterval;
 
-        // Testa na altura do tronco (1.1m para muros altos) e da cabeça (1.75m para vigas suspensas)
-        if (HasHighObstacleAtHeight(1.1f) || HasHighObstacleAtHeight(1.75f))
+        int currentLane = laneController.CurrentLane;
+        if (!IsLaneBlockedByHighObstacle(currentLane, obstacleLookAheadDistance)) return;
+
+        int safeLane = FindSafeLane(currentLane, obstacleLookAheadDistance);
+        if (safeLane != currentLane)
         {
-            PerformRandomLaneChange();
+            laneController.TryMoveToLane(safeLane);
             ScheduleNextLaneChange();
         }
     }
 
-    private bool HasHighObstacleAtHeight(float heightOffset)
+    private bool IsLaneBlockedByHighObstacle(int lane, float lookAhead)
     {
-        Vector3 origin = enemyTransform.position + Vector3.up * heightOffset;
-        if (Physics.Raycast(origin, Vector3.forward, out RaycastHit hit, obstacleLookAheadDistance, ~0, QueryTriggerInteraction.Collide))
+        float laneX = laneController.GetLaneWorldX(lane);
+        // Começa levemente atrás do centro do zumbi (-0.4m) para detectar obstáculos já muito próximos
+        float startZ = enemyTransform.position.z - 0.4f;
+        float scanDist = lookAhead + 0.4f;
+
+        return HasHighObstacleAlongRay(new Vector3(laneX, enemyTransform.position.y + 1.0f, startZ), scanDist)
+            || HasHighObstacleAlongRay(new Vector3(laneX, enemyTransform.position.y + 1.75f, startZ), scanDist);
+    }
+
+    private bool HasHighObstacleAlongRay(Vector3 origin, float distance)
+    {
+        int hitCount = Physics.RaycastNonAlloc(origin, Vector3.forward, obstacleHitBuffer, distance, ~0, QueryTriggerInteraction.Collide);
+        for (int i = 0; i < hitCount; i++)
         {
-            if (hit.collider.TryGetComponent(out ObstacleController obstacle)
+            Collider col = obstacleHitBuffer[i].collider;
+            if (col == null || col == enemyCollider) continue;
+
+            if (col.TryGetComponent(out ObstacleController obstacle)
                 && (obstacle.Type == ObstacleType.HighSlideable || obstacle.Type == ObstacleType.FullLaneBlocker))
             {
                 return true;
             }
         }
         return false;
+    }
+
+    private int FindSafeLane(int currentLane, float lookAhead)
+    {
+        // Ordem de preferência: faixas adjacentes primeiro (ordem aleatória se estiver no centro)
+        int firstAdj = currentLane == -1 ? 0 : (currentLane == 1 ? 0 : (Random.value < 0.5f ? -1 : 1));
+        int secondAdj = currentLane == 0 ? -firstAdj : (currentLane == -1 ? 1 : -1);
+
+        if (!IsLaneBlockedByHighObstacle(firstAdj, lookAhead)) return firstAdj;
+        if (!IsLaneBlockedByHighObstacle(secondAdj, lookAhead)) return secondAdj;
+
+        return currentLane;
     }
 
     private void CheckPlayerProximity()
@@ -292,7 +324,9 @@ public class EnemyController : MonoBehaviour, IPoolable
         isDead = true;
         killer?.AddEnemyDefeated(1);
         onEnemyDeath?.Invoke();
-        Debug.Log("Enemy killed by shield!");
+        Debug.Log(killer != null
+            ? $"Enemy killed by Player {killer.PlayerIndex + 1} shield!"
+            : "Enemy knocked out by high obstacle!");
 
         speedEnemy = 0f;
         enemyAnimator.SetBool("Dead", true);
@@ -349,22 +383,13 @@ public class EnemyController : MonoBehaviour, IPoolable
     private void PerformRandomLaneChange()
     {
         int currentLane = laneController.CurrentLane;
-        int laneChangeDirection;
-        
-        if (currentLane == -1)
+        int safeLane = FindSafeLane(currentLane, obstacleLookAheadDistance);
+
+        // Só troca de faixa aleatoriamente se houver uma faixa segura (evita entrar de propósito em um muro)
+        if (safeLane != currentLane)
         {
-            laneChangeDirection = 1;
+            laneController.TryMoveToLane(safeLane);
         }
-        else if (currentLane == 1)
-        {
-            laneChangeDirection = -1;
-        }
-        else
-        {
-            laneChangeDirection = Random.value < 0.5f ? -1 : 1;
-        }
-        
-        laneController.MoveLane(laneChangeDirection);
     }
     
     private void ScheduleNextLaneChange()
