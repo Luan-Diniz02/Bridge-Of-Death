@@ -8,15 +8,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Game.unity
     guid: f8cb5cef37e5c794684fb019e57a36f6
-  - enabled: 1
-    path: Assets/Scenes/Menu.unity
-    guid: 2ea6c0ca4b71bbd47b9de9af81586b09
-  - enabled: 1
-    path: Assets/Scenes/Single Player.unity
-    guid: 99c9720ab356a0642a771bea13969a05
-  - enabled: 1
-    path: Assets/Scenes/Multiplayer.unity
-    guid: 24b83751dae0e974dac5bb93b1a84f8f
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f,
       type: 2}
