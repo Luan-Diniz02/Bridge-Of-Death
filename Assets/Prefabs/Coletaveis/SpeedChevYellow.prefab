@@ -127,7 +127,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 845c415f3181b4840ab566c40e714752, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  isRotating: 0
+  isRotating: 1
   rotateX: 0
   rotateY: 1
   rotateZ: 0
