@@ -56,6 +56,16 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float gravity = 18f;
     [SerializeField] private bool allowMovement = true;
 
+    [Header("Configurações de Slide")]
+    [SerializeField] private float slideDuration = 0.75f;
+    [SerializeField] private float slideHeightMultiplier = 0.45f;
+    private bool isSliding = false;
+    private float originalControllerHeight;
+    private Vector3 originalControllerCenter;
+    private Coroutine slideCoroutine;
+
+    public bool IsSliding => isSliding;
+
     [Header("Configurações de vida")]
     [SerializeField] private int maxHealth = 3;
     [SerializeField] private int currentHealth;
@@ -94,6 +104,11 @@ public class PlayerController : MonoBehaviour
         }
         
         characterController = GetComponent<CharacterController>();
+        if (characterController != null)
+        {
+            originalControllerHeight = characterController.height;
+            originalControllerCenter = characterController.center;
+        }
         playerInput = GetComponent<PlayerInput>();
         animator = GetComponent<Animator>();
         cameraController = GetComponent<CameraController>();
@@ -296,6 +311,7 @@ public class PlayerController : MonoBehaviour
     {
         if (characterController.isGrounded)
         {
+            if (isSliding) EndSlide();
             verticalVelocity = jumpForce;
             if (animator != null) animator.SetTrigger("Jump");
         }
@@ -303,7 +319,54 @@ public class PlayerController : MonoBehaviour
 
     private void Slider()
     {
+        if (isSliding || dead || !allowMovement) return;
+
+        // Fast-fall se o jogador apertar Slide no ar (responsividade estilo Subway Surfers)
+        if (characterController != null && !characterController.isGrounded && verticalVelocity > -jumpForce)
+        {
+            verticalVelocity = -jumpForce * 1.25f;
+        }
+
+        if (slideCoroutine != null) StopCoroutine(slideCoroutine);
+        slideCoroutine = StartCoroutine(SlideCoroutine());
+    }
+
+    private IEnumerator SlideCoroutine()
+    {
+        isSliding = true;
         if (animator != null) animator.SetTrigger("Slider");
+
+        if (characterController != null && originalControllerHeight > 0f)
+        {
+            float newHeight = originalControllerHeight * slideHeightMultiplier;
+            float heightDiff = originalControllerHeight - newHeight;
+            characterController.height = newHeight;
+            characterController.center = new Vector3(
+                originalControllerCenter.x,
+                originalControllerCenter.y - (heightDiff * 0.5f),
+                originalControllerCenter.z
+            );
+        }
+
+        yield return new WaitForSeconds(slideDuration);
+        EndSlide();
+    }
+
+    private void EndSlide()
+    {
+        if (slideCoroutine != null)
+        {
+            StopCoroutine(slideCoroutine);
+            slideCoroutine = null;
+        }
+
+        if (characterController != null && originalControllerHeight > 0f)
+        {
+            characterController.height = originalControllerHeight;
+            characterController.center = originalControllerCenter;
+        }
+
+        isSliding = false;
     }
 
     public void DamagePlayer()

@@ -1,14 +1,24 @@
 using System.Collections;
 using UnityEngine;
 
+public enum ObstacleType
+{
+    LowJumpable,     // Barricada baixa: jogador pula por cima; zumbi pula
+    HighSlideable,   // Viga/barreira suspensa: jogador desliza por baixo; zumbi desvia ou bate a cabeça
+    FullLaneBlocker  // Muro alto: bloqueia toda a faixa; jogador e zumbi precisam trocar de faixa
+}
+
 [RequireComponent(typeof(AudioSource))]
 public class ObstacleController : MonoBehaviour, IPoolable
 {
+    [SerializeField] private ObstacleType obstacleType = ObstacleType.LowJumpable;
     [SerializeField] private AudioClip hitSound;
     private AudioSource audioSource;
     private Renderer[] cachedRenderers;
     private Collider[] cachedColliders;
     private bool triggered = false;
+
+    public ObstacleType Type => obstacleType;
 
     void Awake()
     {
@@ -51,6 +61,10 @@ public class ObstacleController : MonoBehaviour, IPoolable
         PlayerController hitPlayer = other.GetComponent<PlayerController>();
         if (hitPlayer != null)
         {
+            // Se for obstáculo suspenso e o jogador estiver deslizando, passa por baixo ileso
+            if (obstacleType == ObstacleType.HighSlideable && hitPlayer.IsSliding)
+                return;
+
             triggered = true;
             HideAndDestroyAfterSound(hitPlayer);
         }

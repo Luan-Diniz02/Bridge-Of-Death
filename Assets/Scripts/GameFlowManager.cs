@@ -221,6 +221,14 @@ public class GameFlowManager : MonoBehaviour
         if (menuManager != null)
             menuManager.PlayGameplayMusic();
 
+        // Popula a ponte já durante a contagem regressiva (3, 2, 1) para a estrada não começar vazia
+        if (track1PatternSpawner != null)
+        {
+            track1PatternSpawner.StartSpawning();
+            if (isMultiplayer && track2PatternSpawner != null)
+                track2PatternSpawner.StartSpawning();
+        }
+
         countdownCoroutine = StartCoroutine(CountdownRoutine(isMultiplayer));
     }
 
@@ -283,13 +291,7 @@ public class GameFlowManager : MonoBehaviour
         if (infiniteBridgeManager != null)
             infiniteBridgeManager.SetRunning(true);
 
-        if (track1PatternSpawner != null)
-        {
-            track1PatternSpawner.StartSpawning();
-            if (isMultiplayer && track2PatternSpawner != null)
-                track2PatternSpawner.StartSpawning();
-        }
-        else
+        if (track1PatternSpawner == null)
         {
             if (track1SpawnersRoot != null) track1SpawnersRoot.SetActive(true);
             if (track2SpawnersRoot != null) track2SpawnersRoot.SetActive(isMultiplayer);

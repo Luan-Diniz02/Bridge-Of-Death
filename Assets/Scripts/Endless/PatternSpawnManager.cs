@@ -20,8 +20,13 @@ public class PatternSpawnManager : MonoBehaviour
     [SerializeField] private float despawnBehindDistance = 25f;
     [SerializeField] private float minGapBetweenWaves = 3f;
 
-    [Header("Prefabs")]
+    [Header("Prefabs de Obstáculos")]
     [SerializeField] private GameObject barricadePrefab;
+    [SerializeField] private GameObject lowConcreteBarrierPrefab;
+    [SerializeField] private GameObject highBarrierPrefab;
+    [SerializeField] private GameObject fullBlockerPrefab;
+
+    [Header("Prefabs de Coletáveis e Inimigos")]
     [SerializeField] private GameObject coinPrefab;
     [SerializeField] private GameObject zombiePrefab;
     [SerializeField] private GameObject shieldPrefab;
@@ -75,6 +80,13 @@ public class PatternSpawnManager : MonoBehaviour
         float refZ = targetPlayer != null ? targetPlayer.transform.position.z : 213.64f;
         nextWaveZ = refZ - firstWaveAheadDistance;
         isSpawning = true;
+
+        // Preenche imediatamente o horizonte visível (inclusive durante a contagem regressiva 3, 2, 1)
+        float distanceTravelled = targetPlayer != null ? targetPlayer.DistanceTravelled : 0f;
+        while (nextWaveZ > refZ - spawnAheadDistance)
+        {
+            SpawnNextWave(distanceTravelled);
+        }
     }
 
     public void StopSpawning()
@@ -241,6 +253,9 @@ public class PatternSpawnManager : MonoBehaviour
         switch (type)
         {
             case PatternElementType.Barricade: return barricadePrefab;
+            case PatternElementType.LowConcreteBarrier: return lowConcreteBarrierPrefab != null ? lowConcreteBarrierPrefab : barricadePrefab;
+            case PatternElementType.HighBarrier: return highBarrierPrefab != null ? highBarrierPrefab : barricadePrefab;
+            case PatternElementType.FullBlocker: return fullBlockerPrefab != null ? fullBlockerPrefab : barricadePrefab;
             case PatternElementType.Coin: return coinPrefab;
             case PatternElementType.Zombie: return zombiePrefab;
             case PatternElementType.Shield: return shieldPrefab;

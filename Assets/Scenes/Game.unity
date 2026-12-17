@@ -2245,7 +2245,7 @@ PrefabInstance:
     - target: {fileID: 8736027795382788393, guid: a6fdf8a4748b03b4d9b59f5448a27177,
         type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8736027795382788393, guid: a6fdf8a4748b03b4d9b59f5448a27177,
         type: 3}
@@ -4302,6 +4302,12 @@ MonoBehaviour:
   despawnBehindDistance: 25
   minGapBetweenWaves: 3
   barricadePrefab: {fileID: 8174384546175104360, guid: 0bc6e79865fe4984bbb837df5da55935,
+    type: 3}
+  lowConcreteBarrierPrefab: {fileID: 6252945655790610179, guid: 4777ae742a6d52c45b112aeb8291ed31,
+    type: 3}
+  highBarrierPrefab: {fileID: 3353706914502131016, guid: eb646a48776ccce40be0d2eb45123c81,
+    type: 3}
+  fullBlockerPrefab: {fileID: 3194525120491198232, guid: 3e8fe3d8bbc0c244eab14046a52cef10,
     type: 3}
   coinPrefab: {fileID: 8883386414833966314, guid: b4931b8a247b87f4d88c476756db8bc2,
     type: 3}
@@ -9590,6 +9596,12 @@ MonoBehaviour:
   minGapBetweenWaves: 3
   barricadePrefab: {fileID: 8174384546175104360, guid: 0bc6e79865fe4984bbb837df5da55935,
     type: 3}
+  lowConcreteBarrierPrefab: {fileID: 6252945655790610179, guid: 4777ae742a6d52c45b112aeb8291ed31,
+    type: 3}
+  highBarrierPrefab: {fileID: 3353706914502131016, guid: eb646a48776ccce40be0d2eb45123c81,
+    type: 3}
+  fullBlockerPrefab: {fileID: 3194525120491198232, guid: 3e8fe3d8bbc0c244eab14046a52cef10,
+    type: 3}
   coinPrefab: {fileID: 8883386414833966314, guid: b4931b8a247b87f4d88c476756db8bc2,
     type: 3}
   zombiePrefab: {fileID: 5146330075347840502, guid: 3073afd28b7a96e439cb9e5b59804290,
@@ -10549,6 +10561,29 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6580235667064389524, guid: 2bf7c3fd0020f2b489ecb97108a36d64,
+        type: 3}
+      propertyPath: objectPrefab.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6580235667064389524, guid: 2bf7c3fd0020f2b489ecb97108a36d64,
+        type: 3}
+      propertyPath: 'objectPrefab.Array.data[1]'
+      value: 
+      objectReference: {fileID: 3353706914502131016, guid: eb646a48776ccce40be0d2eb45123c81,
+        type: 3}
+    - target: {fileID: 6580235667064389524, guid: 2bf7c3fd0020f2b489ecb97108a36d64,
+        type: 3}
+      propertyPath: 'objectPrefab.Array.data[2]'
+      value: 
+      objectReference: {fileID: 3194525120491198232, guid: 3e8fe3d8bbc0c244eab14046a52cef10,
+        type: 3}
+    - target: {fileID: 6580235667064389524, guid: 2bf7c3fd0020f2b489ecb97108a36d64,
+        type: 3}
+      propertyPath: 'objectPrefab.Array.data[3]'
+      value: 
+      objectReference: {fileID: 6252945655790610179, guid: 4777ae742a6d52c45b112aeb8291ed31,
+        type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10828,6 +10863,29 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8816110213617581281, guid: 990c44c5390fae14a8ad9cd827260086,
+        type: 3}
+      propertyPath: objectPrefab.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8816110213617581281, guid: 990c44c5390fae14a8ad9cd827260086,
+        type: 3}
+      propertyPath: 'objectPrefab.Array.data[1]'
+      value: 
+      objectReference: {fileID: 3353706914502131016, guid: eb646a48776ccce40be0d2eb45123c81,
+        type: 3}
+    - target: {fileID: 8816110213617581281, guid: 990c44c5390fae14a8ad9cd827260086,
+        type: 3}
+      propertyPath: 'objectPrefab.Array.data[2]'
+      value: 
+      objectReference: {fileID: 3194525120491198232, guid: 3e8fe3d8bbc0c244eab14046a52cef10,
+        type: 3}
+    - target: {fileID: 8816110213617581281, guid: 990c44c5390fae14a8ad9cd827260086,
+        type: 3}
+      propertyPath: 'objectPrefab.Array.data[3]'
+      value: 
+      objectReference: {fileID: 6252945655790610179, guid: 4777ae742a6d52c45b112aeb8291ed31,
+        type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

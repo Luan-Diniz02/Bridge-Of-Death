@@ -44,6 +44,10 @@ public class EnemyController : MonoBehaviour, IPoolable
     private float verticalVelocity;
     private float nextLaneChangeTime;
     
+    [Header("Detecção Antecipada de Obstáculos Altos")]
+    [SerializeField] private float obstacleLookAheadDistance = 4.5f;
+    private float nextObstacleScanTime;
+
     private bool isDead = false;
     private float initialSpeedEnemy;
 
@@ -143,9 +147,48 @@ public class EnemyController : MonoBehaviour, IPoolable
             return;
         }
 
+        // Durante a contagem regressiva (3, 2, 1), o zumbi já aparece na ponte mas aguarda em Idle até o "GO!"
+        if (GameFlowManager.Instance != null && GameFlowManager.Instance.CurrentState != GameFlowManager.GameState.Playing)
+        {
+            if (enemyAnimator != null)
+                enemyAnimator.SetFloat("Speed", 0f);
+            return;
+        }
+
         if (!hasNearbyPlayer) CheckPlayerProximity();
+        CheckObstacleAhead();
         CheckRandomLaneChange();
         MoveTowardsPlayer();
+    }
+
+    /// <summary>
+    /// Detecta obstáculos altos ou muros à frente para o zumbi tentar desviar de faixa antecipadamente.
+    /// </summary>
+    private void CheckObstacleAhead()
+    {
+        if (Time.time < nextObstacleScanTime || laneController.IsChangingLane) return;
+        nextObstacleScanTime = Time.time + 0.15f;
+
+        // Testa na altura do tronco (1.1m para muros altos) e da cabeça (1.75m para vigas suspensas)
+        if (HasHighObstacleAtHeight(1.1f) || HasHighObstacleAtHeight(1.75f))
+        {
+            PerformRandomLaneChange();
+            ScheduleNextLaneChange();
+        }
+    }
+
+    private bool HasHighObstacleAtHeight(float heightOffset)
+    {
+        Vector3 origin = enemyTransform.position + Vector3.up * heightOffset;
+        if (Physics.Raycast(origin, Vector3.forward, out RaycastHit hit, obstacleLookAheadDistance, ~0, QueryTriggerInteraction.Collide))
+        {
+            if (hit.collider.TryGetComponent(out ObstacleController obstacle)
+                && (obstacle.Type == ObstacleType.HighSlideable || obstacle.Type == ObstacleType.FullLaneBlocker))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void CheckPlayerProximity()
@@ -210,6 +253,18 @@ public class EnemyController : MonoBehaviour, IPoolable
             else
             {
                 Dead(hitPlayer);
+            }
+        }
+        else if (other.TryGetComponent(out ObstacleController obstacle))
+        {
+            if (obstacle.Type == ObstacleType.LowJumpable)
+            {
+                Jump();
+            }
+            else
+            {
+                // Não desviou a tempo de uma viga alta ou muro: bate a cabeça e cai (sem pontuar abate)
+                Dead(null);
             }
         }
         else if (other.CompareTag("Obstacle"))
