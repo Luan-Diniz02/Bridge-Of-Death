@@ -1,10 +1,11 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 
 [RequireComponent(typeof(LaneController))]
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(AudioSource))]
-public class EnemyController : MonoBehaviour
+public class EnemyController : MonoBehaviour, IPoolable
 {
     // [SerializeField] private GameObject player; // REMOVIDO - agora usa PlayerManager
     [SerializeField] private float speedEnemy = 3f;
@@ -44,6 +45,7 @@ public class EnemyController : MonoBehaviour
     private float nextLaneChangeTime;
     
     private bool isDead = false;
+    private float initialSpeedEnemy;
 
     void Awake()
     {
@@ -53,8 +55,47 @@ public class EnemyController : MonoBehaviour
         laneController = GetComponent<LaneController>();
         characterController = GetComponent<CharacterController>();
         audioSource = GetComponent<AudioSource>();
+        initialSpeedEnemy = speedEnemy;
         
         ScheduleNextLaneChange();
+    }
+
+    public void OnSpawnFromPool()
+    {
+        StopAllCoroutines();
+        isDead = false;
+        hasNearbyPlayer = false;
+        speedEnemy = initialSpeedEnemy;
+        verticalVelocity = 0f;
+        horizontalVelocity = Vector3.zero;
+        playerController = null;
+        playerTransform = null;
+
+        if (enemyCollider != null) enemyCollider.enabled = true;
+        if (enemyAnimator != null)
+        {
+            enemyAnimator.Rebind();
+            enemyAnimator.Update(0f);
+            enemyAnimator.SetBool("Dead", false);
+            enemyAnimator.SetFloat("Speed", 1f);
+        }
+
+        ScheduleNextLaneChange();
+        FindTargetPlayer();
+    }
+
+    public void OnReturnToPool()
+    {
+        StopAllCoroutines();
+    }
+
+    private IEnumerator DespawnOrDestroyAfterDelay(float delay)
+    {
+        if (delay > 0f) yield return new WaitForSeconds(delay);
+        if (ObjectPoolManager.Instance != null && ObjectPoolManager.Instance.IsPooled(gameObject))
+            ObjectPoolManager.Instance.Despawn(gameObject);
+        else
+            Destroy(gameObject);
     }
     
     void Start()
@@ -113,7 +154,10 @@ public class EnemyController : MonoBehaviour
         if (distanceToPlayer <= detectionRange)
         {
             hasNearbyPlayer = true;
-            Destroy(gameObject, timeToDestroy);
+            if (ObjectPoolManager.Instance != null && ObjectPoolManager.Instance.IsPooled(gameObject))
+                StartCoroutine(DespawnOrDestroyAfterDelay(timeToDestroy));
+            else
+                Destroy(gameObject, timeToDestroy);
         }
     }
 
@@ -203,7 +247,10 @@ public class EnemyController : MonoBehaviour
 
         ApplyKnockback();
 
-        Destroy(gameObject, 2f);
+        if (ObjectPoolManager.Instance != null && ObjectPoolManager.Instance.IsPooled(gameObject))
+            StartCoroutine(DespawnOrDestroyAfterDelay(2f));
+        else
+            Destroy(gameObject, 2f);
     }
 
     private void ApplyKnockback()

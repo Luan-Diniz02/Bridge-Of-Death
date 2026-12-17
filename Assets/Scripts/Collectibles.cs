@@ -1,10 +1,11 @@
+using System.Collections;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
 
 [RequireComponent(typeof(AudioSource))]
-public class Collectibles : MonoBehaviour
+public class Collectibles : MonoBehaviour, IPoolable
 {
     public enum CollectibleType
     {
@@ -31,15 +32,51 @@ public class Collectibles : MonoBehaviour
     [Header("Events")]
     [SerializeField] private UnityEvent onCollect;
 
+    private Renderer[] cachedRenderers;
+    private Collider[] cachedColliders;
+    private bool collected = false;
+
     void Awake()
     {
         audioSource = GetComponent<AudioSource>();
+        cachedRenderers = GetComponentsInChildren<Renderer>(true);
+        cachedColliders = GetComponentsInChildren<Collider>(true);
+    }
+
+    public void OnSpawnFromPool()
+    {
+        StopAllCoroutines();
+        collected = false;
+        SetVisualsAndColliders(true);
+    }
+
+    public void OnReturnToPool()
+    {
+        StopAllCoroutines();
+    }
+
+    private void SetVisualsAndColliders(bool state)
+    {
+        if (cachedRenderers != null)
+        {
+            for (int i = 0; i < cachedRenderers.Length; i++)
+                if (cachedRenderers[i] != null) cachedRenderers[i].enabled = state;
+        }
+
+        if (cachedColliders != null)
+        {
+            for (int i = 0; i < cachedColliders.Length; i++)
+                if (cachedColliders[i] != null) cachedColliders[i].enabled = state;
+        }
     }
 
     void OnTriggerEnter(Collider other)
     {
+        if (collected) return;
+
         if (other.TryGetComponent(out PlayerController player))
         {
+            collected = true;
             ApplyEffect(player);
 
             if (audioSource != null && collectSound != null)
@@ -55,13 +92,24 @@ public class Collectibles : MonoBehaviour
 
     private void HideAndDestroyAfterSound()
     {
-        // Desativa visual mas mantém objeto ativo para o som terminar
-        if(GetComponent<Renderer>() != null) GetComponent<Renderer>().enabled = false;
-        if(GetComponent<Collider>() != null) GetComponent<Collider>().enabled = false;
+        SetVisualsAndColliders(false);
 
-        // Destroi após o som terminar
         float soundLength = collectSound != null ? collectSound.length : 0f;
-        Destroy(gameObject, soundLength);
+        if (ObjectPoolManager.Instance != null && ObjectPoolManager.Instance.IsPooled(gameObject))
+        {
+            StartCoroutine(DespawnAfterDelay(soundLength));
+        }
+        else
+        {
+            Destroy(gameObject, soundLength);
+        }
+    }
+
+    private IEnumerator DespawnAfterDelay(float delay)
+    {
+        if (delay > 0f) yield return new WaitForSeconds(delay);
+        if (ObjectPoolManager.Instance != null)
+            ObjectPoolManager.Instance.Despawn(gameObject);
     }
 
     private void ApplyEffect(PlayerController player)
