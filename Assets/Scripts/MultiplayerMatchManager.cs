@@ -53,6 +53,7 @@ public class MultiplayerMatchManager : MonoBehaviour
     private PlayerController chasingSurvivor = null;
     private float chaseTargetDistance = 0f;
     private int eliminatedPlayerIndex = -1;
+    private float lastDeathTime = -999f;
 
     private void Awake()
     {
@@ -86,11 +87,18 @@ public class MultiplayerMatchManager : MonoBehaviour
             chasingSurvivor = null;
             if (chaseGoalText != null) chaseGoalText.gameObject.SetActive(false);
 
-            EndMatch(
-                $"PLAYER {winnerIdx + 1} WINS!",
-                $"Player {winnerIdx + 1} surpassed Player {eliminatedPlayerIndex + 1}'s distance ({chaseTargetDistance:F0} m)!",
-                winnerIdx
-            );
+            string title = $"PLAYER {winnerIdx + 1} WINS!";
+            string reason = $"Player {winnerIdx + 1} surpassed Player {eliminatedPlayerIndex + 1}'s distance ({chaseTargetDistance:F0} m)!";
+            float remainingAnimTime = Mathf.Max(0f, allDeadResultDelay - (Time.time - lastDeathTime));
+
+            if (remainingAnimTime > 0.05f)
+            {
+                StartCoroutine(EndMatchWithDeathAnimationDelay(title, reason, winnerIdx, remainingAnimTime));
+            }
+            else
+            {
+                EndMatch(title, reason, winnerIdx);
+            }
         }
     }
 
@@ -197,6 +205,7 @@ public class MultiplayerMatchManager : MonoBehaviour
     private void HandlePlayerDied(PlayerController deadPlayer)
     {
         if (matchEnded || deadPlayer == null) return;
+        lastDeathTime = Time.time;
 
         if (UIManager.Instance != null)
         {
@@ -224,11 +233,12 @@ public class MultiplayerMatchManager : MonoBehaviour
             {
                 chasingSurvivor = null;
                 if (chaseGoalText != null) chaseGoalText.gameObject.SetActive(false);
-                EndMatch(
+                StartCoroutine(EndMatchWithDeathAnimationDelay(
                     $"PLAYER {winnerIdx + 1} WINS!",
                     $"Player {winnerIdx + 1} outlasted Player {deadPlayer.PlayerIndex + 1} in the lead!",
-                    winnerIdx
-                );
+                    winnerIdx,
+                    allDeadResultDelay
+                ));
                 return;
             }
 
@@ -261,6 +271,31 @@ public class MultiplayerMatchManager : MonoBehaviour
         {
             StartCoroutine(EndMatchAfterDeathDelayCoroutine());
         }
+    }
+
+    private IEnumerator EndMatchWithDeathAnimationDelay(string title, string reason, int winnerIndex, float delay)
+    {
+        // Marca partida como encerrando e para movimento/spawners, mas mantém Time.timeScale = 1
+        // para a animação de morte e a deathCamera do jogador eliminado tocarem por completo
+        matchEnded = true;
+
+        foreach (var p in players)
+        {
+            if (p != null) p.StopPlayer();
+        }
+
+        foreach (var spawner in FindObjectsByType<SpawnManager>(FindObjectsSortMode.None))
+            spawner.StopSpawning();
+
+        foreach (var ps in FindObjectsByType<PatternSpawnManager>(FindObjectsSortMode.None))
+            ps.StopSpawning();
+
+        if (InfiniteBridgeManager.Instance != null)
+            InfiniteBridgeManager.Instance.SetRunning(false);
+
+        yield return new WaitForSeconds(delay);
+
+        ShowMatchResult(title, reason, winnerIndex);
     }
 
     private IEnumerator EndMatchAfterDeathDelayCoroutine()
@@ -332,6 +367,11 @@ public class MultiplayerMatchManager : MonoBehaviour
         if (InfiniteBridgeManager.Instance != null)
             InfiniteBridgeManager.Instance.SetRunning(false);
 
+        ShowMatchResult(title, reason, winnerIndex);
+    }
+
+    private void ShowMatchResult(string title, string reason, int winnerIndex)
+    {
         if (chaseGoalText != null)
             chaseGoalText.gameObject.SetActive(false);
 

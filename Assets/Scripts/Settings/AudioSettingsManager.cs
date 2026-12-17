@@ -69,9 +69,11 @@ public class AudioSettingsManager : MonoBehaviour, ISettingsManager
     
     public void SetAudioVolume(float volume)
     {
+        float dB = volume > 0 ? 20f * Mathf.Log10(volume) : -80f;
+        originalAudioVolume = dB;
+
         if (audioMixer != null)
         {
-            float dB = volume > 0 ? 20f * Mathf.Log10(volume) : -80f;
             audioMixer.SetFloat(AUDIO_PARAM, dB);
         }
         
@@ -103,13 +105,24 @@ public class AudioSettingsManager : MonoBehaviour, ISettingsManager
     }
     
     /// <summary>
-    /// Restaura o volume original dos sons de gameplay
+    /// Restaura o volume salvo dos sons de gameplay (nunca restaura o -80 dB do mute temporário)
     /// </summary>
     public void UnmuteGameplaySounds()
     {
-        if (audioMixer != null)
+        if (audioMixer == null) return;
+
+        float targetDb = originalAudioVolume;
+        if (dataManager != null)
         {
-            audioMixer.SetFloat(AUDIO_PARAM, originalAudioVolume);
+            float savedVolume = dataManager.GetAudioVolume();
+            targetDb = savedVolume > 0f ? 20f * Mathf.Log10(savedVolume) : -80f;
+            originalAudioVolume = targetDb;
         }
+        else if (targetDb <= -79f)
+        {
+            targetDb = 0f;
+        }
+
+        audioMixer.SetFloat(AUDIO_PARAM, targetDb);
     }
 }
