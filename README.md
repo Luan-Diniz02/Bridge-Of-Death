@@ -1,5 +1,6 @@
 # 🌉 Bridge of Death: Sobreviva ou Morra Tentando
 
+[![Versão](https://img.shields.io/badge/Vers%C3%A3o-2.0-purple.svg)]()
 [![Unity](https://img.shields.io/badge/Unity-6000.3.25f1-lightgrey.svg)](https://unity.com/)
 [![C#](https://img.shields.io/badge/C%23-Programming-blue.svg)](https://docs.microsoft.com/en-us/dotnet/csharp/)
 [![URP](https://img.shields.io/badge/Render%20Pipeline-URP-orange.svg)](https://unity.com/srp/universal-render-pipeline)
@@ -13,6 +14,12 @@
 
 ## 📖 Sobre o Projeto
 **Bridge of Death** é um jogo 3D de sobrevivência e percurso (*runner* em 3 faixas) para desktop (Windows e Linux), com suporte a **Single Player** e **Multijogador Local (Split-Screen Vertical)**. O jogador é desafiado a atravessar a tensa **Ponte São Félix** até a **Nova Marabá**, sobrevivendo a um surto viral no ano de 2026 ao longo de um trajeto de **2,1 km**. O foco central é a gestão de recursos, reflexos rápidos para desvio de obstáculos e sobrevivência progressiva.
+
+## ✨ Novidades da Versão 2.0
+* **Multijogador Local Split-Screen Vertical (Competitivo):** 2 jogadores disputam lado a lado nos dois sentidos da Ponte São Félix, com spawns independentes, HUD própria (vida, moedas e barras de power-ups), seleção individual de personagem para o Jogador 2 e tela comparativa de resultado com destaque de vencedor.
+* **Cena Unificada (`Game.unity`) com Menu Integrado na Ponte:** transição cinematográfica de câmera (Cinemachine 3) direto do menu inicial para a corrida sem tela de carregamento, preview 3D ao vivo ao trocar de personagem na Loja e **contagem regressiva (`3, 2, 1, GO!`)** antes da largada.
+* **Controles Simultâneos:** suporte nativo a teclado compartilhado (`WASD` + Setas) e Gamepads sem conflito de dispositivos.
+* **Polimento Visual, Animações e Arquitetura:** reforço de contraste nos menus (`ContrastBackdrop`), transição suave de dano (`Hit → Running`) nos 4 personagens e organização modular da cena com *Prefab Variants*.
 
 ## 🎮 Jogabilidade e Mecânicas
 O objetivo principal é alcançar o final do percurso gerenciando vida, power-ups e velocidade crescente.
@@ -85,13 +92,13 @@ Este projeto foi desenvolvido do zero na **Unity (`6000.3.25f1`)** utilizando **
   * `UIManager.cs`, `BarManager.cs`, `CoinManager.cs`, `HealthBarController.cs` e `DistanceView.cs`: Vinculação individual por jogador das barras de power-ups, corações de vida, moedas, distância percorrida e avisos de eliminação.
   * `LevelCompleted.cs`, `MultiplayerMatchManager.cs` e `FinishLineTrigger.cs`: Controle de fim de fase/Game Over (Single Player) e regras competitivas de chegada, eliminação, desempate por distância, destaque visual do vencedor e placar comparativo (Multiplayer).
 * **Economia, Loja e Seleção de Modo:**
-  * `CurrencyManager.cs`, `SimpleStoreManager.cs`, `SimpleStoreCharacter.cs`, `CharacterSelection.cs`, `PlayerSelectionMenu.cs` e `GameSettings.cs`: Saldo persistente, compra/seleção de personagens, reuso da loja para escolha do Jogador 2 (`ESCOLHER P2`) e transição entre `Menu.unity`, `Single Player.unity` e `Multiplayer.unity`.
+  * `CurrencyManager.cs`, `SimpleStoreManager.cs`, `SimpleStoreCharacter.cs`, `CharacterSelection.cs`, `PlayerSelectionMenu.cs` e `GameSettings.cs`: Saldo persistente, compra/seleção de personagens, reuso da loja para escolha do Jogador 2 (`ESCOLHER P2`) e transição sem *loading* na cena unificada `Game.unity`.
 * **Menus e Configurações (`Assets/Scripts/Settings/`):**
   * `MenuManager.cs`, `ISettingsManager.cs`, `AudioSettingsManager.cs`, `VideoSettingsManager.cs` e `SettingsDataManager.cs`: Navegação entre menus (Jogar, Loja, Configurações, Créditos e Sair) e persistência de áudio, tela cheia, resolução dinâmica e contador de FPS.
 
 ## 🚀 Como Jogar
 1. Acesse a aba **Releases** na lateral direita deste repositório.
-2. Faça o *download* do arquivo compactado da versão jogável (`v1.0`) correspondente ao seu sistema operacional.
+2. Faça o *download* do arquivo compactado da versão jogável (`v2.0`) correspondente ao seu sistema operacional.
 3. Extraia o conteúdo para uma pasta no seu computador.
 4. Execute o binário do jogo:
    * **Windows:** Execute `Bridge-Of-Death.exe` (ou `BridgeOfDeath.exe`, conforme o pacote da release).
