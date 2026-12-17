@@ -82,6 +82,50 @@ public class EndlessModeTests
     }
 
     [Test]
+    public void FallbackPatterns_AlwaysHavePassableRoute()
+    {
+        ObstaclePatternData[] patterns = ObstaclePatternData.BuildFallbackPatterns();
+        foreach (var p in patterns)
+        {
+            // Para cada obstáculo, verifica numa janela de +-2.5m se todas as 3 faixas ficam simultaneamente bloqueadas
+            for (int i = 0; i < p.elements.Length; i++)
+            {
+                var elem = p.elements[i];
+                if (!IsHardObstacle(elem.type)) continue;
+
+                bool laneLeftBlocked = false;
+                bool laneCenterBlocked = false;
+                bool laneRightBlocked = false;
+
+                for (int j = 0; j < p.elements.Length; j++)
+                {
+                    var other = p.elements[j];
+                    if (!IsHardObstacle(other.type)) continue;
+                    if (Mathf.Abs(other.zOffset - elem.zOffset) > 2.5f) continue;
+
+                    if (other.lane == -1) laneLeftBlocked = true;
+                    else if (other.lane == 0) laneCenterBlocked = true;
+                    else if (other.lane == 1) laneRightBlocked = true;
+                }
+
+                Assert.IsFalse(
+                    laneLeftBlocked && laneCenterBlocked && laneRightBlocked,
+                    $"Padrão '{p.patternName}' bloqueia as 3 faixas simultaneamente próximo de zOffset={elem.zOffset}.");
+            }
+
+            Object.DestroyImmediate(p);
+        }
+    }
+
+    private static bool IsHardObstacle(PatternElementType type)
+    {
+        return type == PatternElementType.Barricade
+            || type == PatternElementType.LowConcreteBarrier
+            || type == PatternElementType.HighBarrier
+            || type == PatternElementType.FullBlocker;
+    }
+
+    [Test]
     public void PlayerController_FloatingOriginShift_PreservesDistanceAndSpeedCap()
     {
         GameObject go = new GameObject("TestPlayer");

@@ -4288,7 +4288,7 @@ MonoBehaviour:
   firstWaveAheadDistance: 20
   spawnAheadDistance: 100
   despawnBehindDistance: 25
-  minGapBetweenWaves: 3
+  minGapBetweenWaves: 5
   barricadePrefab: {fileID: 8174384546175104360, guid: 0bc6e79865fe4984bbb837df5da55935,
     type: 3}
   lowConcreteBarrierPrefab: {fileID: 6252945655790610179, guid: 4777ae742a6d52c45b112aeb8291ed31,
@@ -9569,7 +9569,7 @@ MonoBehaviour:
   firstWaveAheadDistance: 20
   spawnAheadDistance: 100
   despawnBehindDistance: 25
-  minGapBetweenWaves: 3
+  minGapBetweenWaves: 5
   barricadePrefab: {fileID: 8174384546175104360, guid: 0bc6e79865fe4984bbb837df5da55935,
     type: 3}
   lowConcreteBarrierPrefab: {fileID: 6252945655790610179, guid: 4777ae742a6d52c45b112aeb8291ed31,

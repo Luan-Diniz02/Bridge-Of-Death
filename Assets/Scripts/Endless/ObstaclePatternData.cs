@@ -112,18 +112,18 @@ public class ObstaclePatternData : ScriptableObject
                 Elem(PatternElementType.Coin, 1, 21f)
             }),
 
-            // 5. Zigue-zague rápido misturando muros altos e barreiras baixas
-            CreateRuntime("ZigZag_Fast", 24f, 20f, 1.2f, new[]
+            // 5. Zigue-zague rápido misturando muros altos e barreiras baixas (espaçamento justo para 2 faixas)
+            CreateRuntime("ZigZag_Fast", 28f, 20f, 1.2f, new[]
             {
                 Elem(PatternElementType.FullBlocker, -1, 5f),
                 Elem(PatternElementType.LowConcreteBarrier, 0, 5f),
                 Elem(PatternElementType.Coin, 1, 5f),
-                Elem(PatternElementType.Coin, 1, 8f),
-                Elem(PatternElementType.Barricade, 0, 14f),
-                Elem(PatternElementType.FullBlocker, 1, 14f),
-                Elem(PatternElementType.Coin, -1, 14f),
+                Elem(PatternElementType.Coin, 1, 9f),
+                Elem(PatternElementType.Barricade, 0, 17f),
+                Elem(PatternElementType.FullBlocker, 1, 17f),
                 Elem(PatternElementType.Coin, -1, 17f),
-                Elem(PatternElementType.Zombie, 0, 21f)
+                Elem(PatternElementType.Coin, -1, 20f),
+                Elem(PatternElementType.Zombie, 0, 25f)
             }),
 
             // 6. Emboscada de 2 zumbis + viga suspensa + cura opcional
@@ -150,15 +150,15 @@ public class ObstaclePatternData : ScriptableObject
             }),
 
             // 8. Portão duplo com salto central + escudo de recompensa
-            CreateRuntime("DoubleGate_ShieldReward", 24f, 40f, 1.1f, new[]
+            CreateRuntime("DoubleGate_ShieldReward", 26f, 40f, 1.1f, new[]
             {
-                Elem(PatternElementType.FullBlocker, -1, 6f),
-                Elem(PatternElementType.FullBlocker, 1, 6f),
-                Elem(PatternElementType.Coin, 0, 6f),
-                Elem(PatternElementType.LowConcreteBarrier, 0, 13f),
-                Elem(PatternElementType.Coin, 0, 13f, 1.6f),
-                Elem(PatternElementType.Shield, 0, 18f),
-                Elem(PatternElementType.Zombie, -1, 21f)
+                Elem(PatternElementType.FullBlocker, -1, 5f),
+                Elem(PatternElementType.FullBlocker, 1, 5f),
+                Elem(PatternElementType.Coin, 0, 5f),
+                Elem(PatternElementType.LowConcreteBarrier, 0, 15f),
+                Elem(PatternElementType.Coin, 0, 15f, 1.6f),
+                Elem(PatternElementType.Shield, 0, 20f),
+                Elem(PatternElementType.Zombie, -1, 23f)
             }),
 
             // 9. Horda na ponte (3 zumbis espaçados + moedas)
@@ -173,17 +173,16 @@ public class ObstaclePatternData : ScriptableObject
                 Elem(PatternElementType.Coin, 1, 22f)
             }),
 
-            // 10. Corredor de Speed Boost + Salto + Slide
-            CreateRuntime("TurboJump_Combo", 26f, 80f, 1.0f, new[]
+            // 10. Corredor de Speed Boost + Salto + Slide (rota lateral livre para segurança em alta velocidade)
+            CreateRuntime("TurboJump_Combo", 30f, 80f, 1.0f, new[]
             {
                 Elem(PatternElementType.SpeedBoost, 0, 4f),
                 Elem(PatternElementType.LowConcreteBarrier, 0, 11f),
                 Elem(PatternElementType.Coin, 0, 11f, 1.6f),
-                Elem(PatternElementType.FullBlocker, -1, 18f),
-                Elem(PatternElementType.FullBlocker, 1, 18f),
-                Elem(PatternElementType.HighBarrier, 0, 18f),
-                Elem(PatternElementType.Coin, 0, 18f, -0.35f),
-                Elem(PatternElementType.Coin, 0, 21f)
+                Elem(PatternElementType.FullBlocker, -1, 23f),
+                Elem(PatternElementType.HighBarrier, 0, 23f),
+                Elem(PatternElementType.Coin, 0, 23f, -0.35f),
+                Elem(PatternElementType.Coin, 0, 26f)
             }),
 
             // 11. Cruzamento intenso: muros + zumbi + coração
@@ -223,28 +222,29 @@ public class ObstaclePatternData : ScriptableObject
                 Elem(PatternElementType.Zombie, 1, 18f)
             }),
 
-            // 14. Muros altos obrigando troca de faixa + zumbi
-            CreateRuntime("FullBlocker_Slalom", 24f, 0f, 1.4f, new[]
+            // 14. Muros altos obrigando troca de faixa + zumbi afastado do gargalo
+            CreateRuntime("FullBlocker_Slalom", 28f, 0f, 1.4f, new[]
             {
                 Elem(PatternElementType.FullBlocker, -1, 5f),
                 Elem(PatternElementType.FullBlocker, 0, 5f),
                 Elem(PatternElementType.Coin, 1, 5f),
                 Elem(PatternElementType.Coin, 1, 9f),
-                Elem(PatternElementType.HighBarrier, 1, 14f),
-                Elem(PatternElementType.FullBlocker, -1, 14f),
-                Elem(PatternElementType.Zombie, 0, 19f)
+                Elem(PatternElementType.HighBarrier, 1, 15f),
+                Elem(PatternElementType.FullBlocker, -1, 15f),
+                Elem(PatternElementType.Coin, 0, 15f),
+                Elem(PatternElementType.Zombie, 1, 24f)
             }),
 
-            // 15. Combo Subway Surfers: Pula -> Desliza -> Troca de Faixa
-            CreateRuntime("Jump_Slide_Dodge_Combo", 28f, 15f, 1.4f, new[]
+            // 15. Combo Subway Surfers: Pula -> Desliza -> Troca de Faixa (espaçamento seguro em alta velocidade)
+            CreateRuntime("Jump_Slide_Dodge_Combo", 32f, 15f, 1.4f, new[]
             {
-                Elem(PatternElementType.LowConcreteBarrier, 0, 6f),
-                Elem(PatternElementType.Coin, 0, 6f, 1.6f),
-                Elem(PatternElementType.HighBarrier, 0, 14f),
-                Elem(PatternElementType.Coin, 0, 14f, -0.35f),
-                Elem(PatternElementType.FullBlocker, 0, 22f),
-                Elem(PatternElementType.Coin, 1, 22f),
-                Elem(PatternElementType.SpeedBoost, 1, 25f)
+                Elem(PatternElementType.LowConcreteBarrier, 0, 5f),
+                Elem(PatternElementType.Coin, 0, 5f, 1.6f),
+                Elem(PatternElementType.HighBarrier, 0, 17f),
+                Elem(PatternElementType.Coin, 0, 17f, -0.35f),
+                Elem(PatternElementType.FullBlocker, 0, 27f),
+                Elem(PatternElementType.Coin, 1, 27f),
+                Elem(PatternElementType.SpeedBoost, 1, 30f)
             })
         };
 

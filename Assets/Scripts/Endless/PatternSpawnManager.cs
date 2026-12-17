@@ -18,7 +18,8 @@ public class PatternSpawnManager : MonoBehaviour
     [SerializeField] private float firstWaveAheadDistance = 20f;
     [SerializeField] private float spawnAheadDistance = 100f;
     [SerializeField] private float despawnBehindDistance = 25f;
-    [SerializeField] private float minGapBetweenWaves = 3f;
+    [SerializeField] private float minGapBetweenWaves = 5f;
+    [SerializeField] private float maxExtraSpeedGap = 6f;
 
     [Header("Prefabs de Obstáculos")]
     [SerializeField] private GameObject barricadePrefab;
@@ -169,7 +170,19 @@ public class PatternSpawnManager : MonoBehaviour
             }
         }
 
-        nextWaveZ -= (chosen.patternLength + minGapBetweenWaves);
+        float dynamicGap = minGapBetweenWaves + ComputeSpeedGapBonus();
+        nextWaveZ -= (chosen.patternLength + dynamicGap);
+    }
+
+    /// <summary>
+    /// Aumenta progressivamente o respiro entre ondas conforme a velocidade do jogador cresce,
+    /// preservando tempo de reação justo em velocidades altas e com Speed Boost.
+    /// </summary>
+    private float ComputeSpeedGapBonus()
+    {
+        if (targetPlayer == null || targetPlayer.MaxSpeed <= 5f) return 0f;
+        float speedRatio = Mathf.Clamp01((targetPlayer.CurrentSpeed - 5f) / (targetPlayer.MaxSpeed - 5f));
+        return speedRatio * maxExtraSpeedGap;
     }
 
     private void RecycleBehindPlayer(float playerZ)
