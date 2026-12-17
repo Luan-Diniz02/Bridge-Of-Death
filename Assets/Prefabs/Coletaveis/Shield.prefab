@@ -1,5 +1,79 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &3904502439789251241
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4761693189056429740}
+    m_Modifications:
+    - target: {fileID: 2148833628572825628, guid: bcba91986235b1142a1a0821edb048ee,
+        type: 3}
+      propertyPath: m_Name
+      value: MicroAVL Light - Blue
+      objectReference: {fileID: 0}
+    - target: {fileID: 4422619824001486762, guid: bcba91986235b1142a1a0821edb048ee,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4422619824001486762, guid: bcba91986235b1142a1a0821edb048ee,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.06039977
+      objectReference: {fileID: 0}
+    - target: {fileID: 4422619824001486762, guid: bcba91986235b1142a1a0821edb048ee,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.08849859
+      objectReference: {fileID: 0}
+    - target: {fileID: 4422619824001486762, guid: bcba91986235b1142a1a0821edb048ee,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4422619824001486762, guid: bcba91986235b1142a1a0821edb048ee,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4422619824001486762, guid: bcba91986235b1142a1a0821edb048ee,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4422619824001486762, guid: bcba91986235b1142a1a0821edb048ee,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4422619824001486762, guid: bcba91986235b1142a1a0821edb048ee,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4422619824001486762, guid: bcba91986235b1142a1a0821edb048ee,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4422619824001486762, guid: bcba91986235b1142a1a0821edb048ee,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: bcba91986235b1142a1a0821edb048ee, type: 3}
+--- !u!4 &815108670768366851 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4422619824001486762, guid: bcba91986235b1142a1a0821edb048ee,
+    type: 3}
+  m_PrefabInstance: {fileID: 3904502439789251241}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5016543548920011079
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -90,7 +164,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: e9820a790af8497409d7cab84e2403b4,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 815108670768366851}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e9820a790af8497409d7cab84e2403b4,
         type: 3}
@@ -109,6 +187,12 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 6633753559001919711}
   m_SourcePrefab: {fileID: 100100000, guid: e9820a790af8497409d7cab84e2403b4, type: 3}
+--- !u!4 &4761693189056429740 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: e9820a790af8497409d7cab84e2403b4,
+    type: 3}
+  m_PrefabInstance: {fileID: 5016543548920011079}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &5287012754143224854 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: e9820a790af8497409d7cab84e2403b4,
