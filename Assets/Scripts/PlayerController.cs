@@ -21,7 +21,9 @@ public class PlayerController : MonoBehaviour
     public bool IsDead => dead;
     public int CoinsCollected { get; private set; } = 0;
     public int EnemiesDefeated { get; private set; } = 0;
-    public float DistanceTravelled => Mathf.Abs(transform.position.z - startZPosition);
+    public float DistanceTravelled => accumulatedDistanceOffset + Mathf.Abs(transform.position.z - startZPosition);
+    public float CurrentSpeed => baseSpeed * speedMultiplier;
+    public float MaxSpeed => maxSpeed;
 
     public event Action<PlayerController, int, int> OnHealthChanged;
     public event Action<PlayerController> OnPlayerDied;
@@ -75,7 +77,9 @@ public class PlayerController : MonoBehaviour
     [Header("Incremento de Velocidade")]
     [SerializeField] private float speedIncreaseAmount = 0.1f;
     [SerializeField] private float speedIncreaseInterval = 1f;
+    [SerializeField] private float maxSpeed = 16f;
     private float nextSpeedIncreaseTime;
+    private float accumulatedDistanceOffset = 0f;
 
     // Variáveis para controlar as Corrotinas ativas
     private Coroutine speedBoostCoroutine;
@@ -153,6 +157,7 @@ public class PlayerController : MonoBehaviour
         allowMovement = allowed;
         if (allowed)
         {
+            accumulatedDistanceOffset = 0f;
             startZPosition = transform.position.z;
             nextSpeedIncreaseTime = Time.time + speedIncreaseInterval;
             EnableInput();
@@ -163,6 +168,36 @@ public class PlayerController : MonoBehaviour
             if (animator != null) animator.SetFloat("Speed", 0f);
             if (audioSource != null && audioSource.isPlaying) audioSource.Stop();
         }
+    }
+
+    /// <summary>
+    /// Desloca o jogador com segurança durante um rebase de Floating Origin sem alterar DistanceTravelled.
+    /// </summary>
+    public void ApplyOriginShift(Vector3 shift)
+    {
+        accumulatedDistanceOffset += Mathf.Abs(transform.position.z - startZPosition);
+
+        if (characterController != null)
+        {
+            bool wasEnabled = characterController.enabled;
+            characterController.enabled = false;
+            transform.position += shift;
+            characterController.enabled = wasEnabled;
+        }
+        else
+        {
+            transform.position += shift;
+        }
+
+        startZPosition = transform.position.z;
+    }
+
+    /// <summary>
+    /// Aplica um incremento de velocidade respeitando o teto maxSpeed (também útil em testes).
+    /// </summary>
+    public void AdvanceSpeedStep()
+    {
+        baseSpeed = Mathf.Min(baseSpeed + speedIncreaseAmount, maxSpeed);
     }
 
     public void AddCoins(int amount)
@@ -460,7 +495,7 @@ public class PlayerController : MonoBehaviour
         
         if (Time.time >= nextSpeedIncreaseTime)
         {
-            baseSpeed += speedIncreaseAmount;
+            AdvanceSpeedStep();
             nextSpeedIncreaseTime = Time.time + speedIncreaseInterval;
         }
     }

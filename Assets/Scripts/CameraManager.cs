@@ -235,6 +235,26 @@ public class CameraManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Notifica todas as câmeras Cinemachine sobre um teleporte de Floating Origin para evitar trancos.
+    /// </summary>
+    public void NotifyOriginShift(Vector3 shift)
+    {
+        WarpCamera(mainVirtualCamera, shift);
+        WarpCamera(deathCamera, shift);
+        WarpCamera(player2VirtualCamera, shift);
+        WarpCamera(player2DeathCamera, shift);
+        WarpCamera(menuVirtualCamera, shift);
+    }
+
+    private void WarpCamera(CinemachineCamera vcam, Vector3 shift)
+    {
+        if (vcam != null && vcam.Follow != null)
+        {
+            vcam.OnTargetObjectWarped(vcam.Follow, shift);
+        }
+    }
+
+    /// <summary>
     /// Obtém a câmera principal
     /// </summary>
     public Camera GetMainCamera()

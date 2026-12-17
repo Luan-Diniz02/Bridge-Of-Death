@@ -37,6 +37,11 @@ public class GameFlowManager : MonoBehaviour
     [SerializeField] private GameObject track1SpawnersRoot;
     [SerializeField] private GameObject track2SpawnersRoot;
 
+    [Header("Modo Infinite Runner (Opcional)")]
+    [SerializeField] private InfiniteBridgeManager infiniteBridgeManager;
+    [SerializeField] private PatternSpawnManager track1PatternSpawner;
+    [SerializeField] private PatternSpawnManager track2PatternSpawner;
+
     [Header("Contagem Regressiva (3, 2, 1, GO!)")]
     [SerializeField] private GameObject countdownOverlay;
     [SerializeField] private TextMeshProUGUI countdownText;
@@ -100,6 +105,14 @@ public class GameFlowManager : MonoBehaviour
 
         if (track1SpawnersRoot != null) track1SpawnersRoot.SetActive(false);
         if (track2SpawnersRoot != null) track2SpawnersRoot.SetActive(false);
+        if (track1PatternSpawner != null) track1PatternSpawner.ResetSpawner();
+        if (track2PatternSpawner != null) track2PatternSpawner.ResetSpawner();
+        if (ObjectPoolManager.Instance != null) ObjectPoolManager.Instance.DespawnAllActive();
+        if (infiniteBridgeManager != null)
+        {
+            infiniteBridgeManager.ResetBridge();
+            infiniteBridgeManager.SetRunning(false);
+        }
         if (gameplayCanvasRoot != null) gameplayCanvasRoot.SetActive(false);
         if (menuCanvasRoot != null) menuCanvasRoot.SetActive(true);
         if (countdownOverlay != null) countdownOverlay.SetActive(false);
@@ -258,8 +271,20 @@ public class GameFlowManager : MonoBehaviour
         if (countdownAudioSource != null && goClip != null)
             countdownAudioSource.PlayOneShot(goClip);
 
-        if (track1SpawnersRoot != null) track1SpawnersRoot.SetActive(true);
-        if (track2SpawnersRoot != null) track2SpawnersRoot.SetActive(isMultiplayer);
+        if (infiniteBridgeManager != null)
+            infiniteBridgeManager.SetRunning(true);
+
+        if (track1PatternSpawner != null)
+        {
+            track1PatternSpawner.StartSpawning();
+            if (isMultiplayer && track2PatternSpawner != null)
+                track2PatternSpawner.StartSpawning();
+        }
+        else
+        {
+            if (track1SpawnersRoot != null) track1SpawnersRoot.SetActive(true);
+            if (track2SpawnersRoot != null) track2SpawnersRoot.SetActive(isMultiplayer);
+        }
 
         if (PlayerManager.Instance != null)
         {

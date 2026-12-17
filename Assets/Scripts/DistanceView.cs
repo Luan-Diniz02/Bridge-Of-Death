@@ -4,15 +4,12 @@ using UnityEngine;
 
 public class DistanceView : MonoBehaviour
 {
-    // [SerializeField] private Transform playerTransform; // REMOVIDO - pega automaticamente
     [SerializeField] private int playerIndex = 0; // Qual player seguir (0 = Player 1, 1 = Player 2)
     [SerializeField] private TextMeshProUGUI distanceText;
-    
-    private Transform playerTransform;
-    private float startZPosition;
-    
+    [SerializeField] private bool showBestInSinglePlayer = true;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    private PlayerController playerController;
+
     void Start()
     {
         if (distanceText == null)
@@ -20,45 +17,37 @@ public class DistanceView : MonoBehaviour
             Debug.LogError("DistanceView: Distance Text is not assigned.");
             return;
         }
-        
-        // Busca o player através do PlayerManager
+
         FindPlayer();
     }
-    
+
     private void FindPlayer()
     {
-        if (PlayerManager.Instance == null)
+        if (PlayerManager.Instance == null) return;
+        playerController = PlayerManager.Instance.GetPlayer(playerIndex);
+    }
+
+    void Update()
+    {
+        if (distanceText == null) return;
+
+        if (playerController == null)
         {
-            Debug.LogWarning("PlayerManager não encontrado!");
-            return;
+            FindPlayer();
+            if (playerController == null) return;
         }
-        
-        PlayerController player = PlayerManager.Instance.GetPlayer(playerIndex);
-        if (player != null)
+
+        float distanceTravelled = playerController.DistanceTravelled;
+        bool isSingle = GameSettings.Instance == null || !GameSettings.Instance.IsTwoPlayerMode;
+
+        if (showBestInSinglePlayer && isSingle && HighScoreManager.BestDistance > 0f)
         {
-            playerTransform = player.transform;
-            startZPosition = playerTransform.position.z;
+            float best = Mathf.Max(distanceTravelled, HighScoreManager.BestDistance);
+            distanceText.text = $"{distanceTravelled:F0} m  (BEST: {best:F0} m)";
         }
         else
         {
-            Debug.LogWarning($"Player {playerIndex} não encontrado!");
+            distanceText.text = $"{distanceTravelled:F0} m";
         }
     }
-
-    // Update is called once per frame
-    void Update()
-    {
-        // Se não tem referência, tenta encontrar
-        if (playerTransform == null)
-        {
-            FindPlayer();
-            return;
-        }
-        
-        float distanceTravelled = playerTransform.position.z - startZPosition;
-        distanceTravelled = Mathf.Abs(distanceTravelled);
-        distanceText.text = $"Distance: {distanceTravelled:F2} m";
-    }
-
-
 }
