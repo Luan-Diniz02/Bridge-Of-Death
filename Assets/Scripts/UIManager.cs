@@ -60,13 +60,13 @@ public class UIManager : MonoBehaviour
 
         bool isMultiplayer = GameSettings.Instance != null && GameSettings.Instance.IsTwoPlayerMode;
 
-        // Player 1 (vincula barra de vida também no Single Player para respeitar MaxHealth de cada personagem)
+        // Player 1 (vincula vida e moedas também no Single Player para funcionar com prefabs poolados)
         PlayerController player1 = PlayerManager.Instance.GetPlayer(0);
         if (player1 != null)
         {
             AssignUIToPlayer(player1, player1SpeedBoostBar, player1ShieldBar,
                 player1HealthBar,
-                isMultiplayer ? player1CoinManager : null);
+                player1CoinManager);
             Debug.Log("UI atribuída ao Player 1");
         }
 

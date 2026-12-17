@@ -180,6 +180,15 @@ public class GameFlowManager : MonoBehaviour
         ConfigureHudLayout(isMultiplayer);
         ConfigureMatchManagers(isMultiplayer);
 
+        if (ObjectPoolManager.Instance != null)
+            ObjectPoolManager.Instance.DespawnAllActive();
+
+        if (infiniteBridgeManager != null)
+        {
+            infiniteBridgeManager.ResetBridge();
+            infiniteBridgeManager.SetRunning(false);
+        }
+
         // Spawna jogadores em Idle (parados) na largada
         if (PlayerManager.Instance != null)
         {

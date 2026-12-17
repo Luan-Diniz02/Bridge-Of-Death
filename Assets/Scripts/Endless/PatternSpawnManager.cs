@@ -15,10 +15,10 @@ public class PatternSpawnManager : MonoBehaviour
     [SerializeField] private float collectibleYOffset = 0.8f;
 
     [Header("Horizonte de Spawn (em -Z)")]
-    [SerializeField] private float firstWaveAheadDistance = 30f;
-    [SerializeField] private float spawnAheadDistance = 140f;
+    [SerializeField] private float firstWaveAheadDistance = 20f;
+    [SerializeField] private float spawnAheadDistance = 100f;
     [SerializeField] private float despawnBehindDistance = 25f;
-    [SerializeField] private float minGapBetweenWaves = 6f;
+    [SerializeField] private float minGapBetweenWaves = 3f;
 
     [Header("Prefabs")]
     [SerializeField] private GameObject barricadePrefab;
@@ -33,6 +33,9 @@ public class PatternSpawnManager : MonoBehaviour
 
     private readonly List<GameObject> spawnedObjects = new List<GameObject>();
     private ObstaclePatternData[] activePatterns;
+    private ObstaclePatternData lastChosenPattern;
+    private int wavesSinceLastZombie = 0;
+    private int wavesSinceLastPowerUp = 0;
     private PlayerController targetPlayer;
     private float nextWaveZ;
     private bool isSpawning = false;
@@ -92,6 +95,9 @@ public class PatternSpawnManager : MonoBehaviour
         }
         spawnedObjects.Clear();
         targetPlayer = null;
+        lastChosenPattern = null;
+        wavesSinceLastZombie = 0;
+        wavesSinceLastPowerUp = 0;
     }
 
     public void ApplyOriginShift(Vector3 shift)
@@ -180,27 +186,54 @@ public class PatternSpawnManager : MonoBehaviour
 
     private ObstaclePatternData PickWeightedPattern(float currentDistance)
     {
+        bool requireZombie = wavesSinceLastZombie >= 2;
+        bool requirePowerUp = !requireZombie && wavesSinceLastPowerUp >= 3;
+
+        ObstaclePatternData chosen = PickFiltered(currentDistance, requireZombie, requirePowerUp, avoidRepeat: true);
+        if (chosen == null)
+            chosen = PickFiltered(currentDistance, false, false, avoidRepeat: true);
+        if (chosen == null)
+            chosen = activePatterns[0];
+
+        lastChosenPattern = chosen;
+        wavesSinceLastZombie = chosen.ContainsZombie() ? 0 : wavesSinceLastZombie + 1;
+        wavesSinceLastPowerUp = chosen.ContainsPowerUp() ? 0 : wavesSinceLastPowerUp + 1;
+
+        return chosen;
+    }
+
+    private ObstaclePatternData PickFiltered(float currentDistance, bool requireZombie, bool requirePowerUp, bool avoidRepeat)
+    {
         float totalWeight = 0f;
         for (int i = 0; i < activePatterns.Length; i++)
         {
             ObstaclePatternData p = activePatterns[i];
-            if (p != null && currentDistance >= p.minDifficultyDistance)
-                totalWeight += p.weight;
+            if (!IsEligible(p, currentDistance, requireZombie, requirePowerUp, avoidRepeat)) continue;
+            totalWeight += p.weight;
         }
 
-        if (totalWeight <= 0f) return activePatterns[0];
+        if (totalWeight <= 0f) return null;
 
         float roll = Random.Range(0f, totalWeight);
         float cumulative = 0f;
         for (int i = 0; i < activePatterns.Length; i++)
         {
             ObstaclePatternData p = activePatterns[i];
-            if (p == null || currentDistance < p.minDifficultyDistance) continue;
+            if (!IsEligible(p, currentDistance, requireZombie, requirePowerUp, avoidRepeat)) continue;
             cumulative += p.weight;
             if (roll <= cumulative) return p;
         }
 
-        return activePatterns[0];
+        return null;
+    }
+
+    private bool IsEligible(ObstaclePatternData p, float currentDistance, bool requireZombie, bool requirePowerUp, bool avoidRepeat)
+    {
+        if (p == null || currentDistance < p.minDifficultyDistance) return false;
+        if (avoidRepeat && activePatterns.Length > 1 && p == lastChosenPattern) return false;
+        if (requireZombie && !p.ContainsZombie()) return false;
+        if (requirePowerUp && !p.ContainsPowerUp()) return false;
+        return true;
     }
 
     private GameObject GetPrefabForType(PatternElementType type)

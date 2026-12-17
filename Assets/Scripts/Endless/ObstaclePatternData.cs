@@ -28,85 +28,182 @@ public struct PatternElement
 public class ObstaclePatternData : ScriptableObject
 {
     public string patternName = "Wave";
-    [Min(5f)] public float patternLength = 30f;
+    [Min(5f)] public float patternLength = 22f;
     [Min(0f)] public float minDifficultyDistance = 0f;
     [Min(0.1f)] public float weight = 1f;
     public PatternElement[] elements;
 
+    public bool ContainsZombie()
+    {
+        if (elements == null) return false;
+        for (int i = 0; i < elements.Length; i++)
+            if (elements[i].type == PatternElementType.Zombie) return true;
+        return false;
+    }
+
+    public bool ContainsPowerUp()
+    {
+        if (elements == null) return false;
+        for (int i = 0; i < elements.Length; i++)
+        {
+            var t = elements[i].type;
+            if (t == PatternElementType.Shield || t == PatternElementType.SpeedBoost || t == PatternElementType.Heal)
+                return true;
+        }
+        return false;
+    }
+
     /// <summary>
-    /// Gera um conjunto padrão balanceado em runtime caso nenhum asset tenha sido atribuído no Inspector.
-    /// Todos os padrões garantem ao menos uma faixa livre ou pulável.
+    /// Gera 12 padrões balanceados e dinâmicos em runtime (caso nenhum asset tenha sido atribuído no Inspector).
+    /// Zumbis e power-ups já aparecem desde o início da corrida, mantendo sempre pelo menos 1 faixa desviável.
     /// </summary>
     public static ObstaclePatternData[] BuildFallbackPatterns()
     {
         List<ObstaclePatternData> list = new List<ObstaclePatternData>
         {
-            // 1. Linha de moedas segura + 1 barricada lateral
-            CreateRuntime("CoinLine_SideBarricade", 28f, 0f, 1.5f, new[]
+            // 1. Abertura rápida: linha de moedas + barricada + primeiro zumbi
+            CreateRuntime("Opening_CoinsAndZombie", 22f, 0f, 1.3f, new[]
             {
-                Elem(PatternElementType.Coin, 0, 4f),
+                Elem(PatternElementType.Coin, 0, 3f),
+                Elem(PatternElementType.Coin, 0, 6f),
+                Elem(PatternElementType.Coin, 0, 9f),
+                Elem(PatternElementType.Barricade, -1, 8f),
+                Elem(PatternElementType.Zombie, 1, 14f),
+                Elem(PatternElementType.Coin, 0, 17f)
+            }),
+
+            // 2. Arco de moedas pulável sobre barricada central + zumbi lateral
+            CreateRuntime("JumpArc_WithZombie", 22f, 0f, 1.3f, new[]
+            {
+                Elem(PatternElementType.Barricade, 0, 9f),
+                Elem(PatternElementType.Coin, 0, 6f, 0.5f),
+                Elem(PatternElementType.Coin, 0, 9f, 1.6f),
+                Elem(PatternElementType.Coin, 0, 12f, 0.5f),
+                Elem(PatternElementType.Zombie, -1, 17f),
+                Elem(PatternElementType.Coin, 1, 17f)
+            }),
+
+            // 3. Escudo + dupla de zumbis (incentiva atropelar com shield!)
+            CreateRuntime("Shield_ZombieRush", 24f, 0f, 1.4f, new[]
+            {
+                Elem(PatternElementType.Shield, 0, 4f),
                 Elem(PatternElementType.Coin, 0, 8f),
-                Elem(PatternElementType.Coin, 0, 12f),
-                Elem(PatternElementType.Coin, 0, 16f),
-                Elem(PatternElementType.Barricade, -1, 10f),
-                Elem(PatternElementType.Barricade, 1, 20f)
+                Elem(PatternElementType.Zombie, 0, 13f),
+                Elem(PatternElementType.Zombie, -1, 17f),
+                Elem(PatternElementType.Barricade, 1, 19f),
+                Elem(PatternElementType.Coin, 0, 21f)
             }),
 
-            // 2. Barricada central com arco de moedas pulável
-            CreateRuntime("JumpArc_CenterBarricade", 30f, 0f, 1.4f, new[]
+            // 4. Speed Boost + corredor de moedas desviando de barricadas
+            CreateRuntime("SpeedBoost_LaneSprint", 26f, 15f, 1.2f, new[]
             {
-                Elem(PatternElementType.Barricade, 0, 12f),
-                Elem(PatternElementType.Coin, 0, 8f, 0.5f),
-                Elem(PatternElementType.Coin, 0, 12f, 1.6f),
-                Elem(PatternElementType.Coin, 0, 16f, 0.5f),
-                Elem(PatternElementType.Coin, -1, 22f),
-                Elem(PatternElementType.Coin, 1, 22f)
+                Elem(PatternElementType.SpeedBoost, 1, 4f),
+                Elem(PatternElementType.Barricade, -1, 9f),
+                Elem(PatternElementType.Coin, 1, 9f),
+                Elem(PatternElementType.Coin, 1, 12f),
+                Elem(PatternElementType.Coin, 1, 15f),
+                Elem(PatternElementType.Barricade, 0, 16f),
+                Elem(PatternElementType.Zombie, -1, 20f),
+                Elem(PatternElementType.Coin, 1, 21f)
             }),
 
-            // 3. Zigue-zague de barricadas (sempre 1 faixa aberta)
-            CreateRuntime("ZigZag_Barricades", 34f, 100f, 1.2f, new[]
+            // 5. Zigue-zague rápido de barricadas com moedas na rota livre
+            CreateRuntime("ZigZag_Fast", 24f, 20f, 1.2f, new[]
             {
-                Elem(PatternElementType.Barricade, -1, 6f),
-                Elem(PatternElementType.Barricade, 0, 6f),
+                Elem(PatternElementType.Barricade, -1, 5f),
+                Elem(PatternElementType.Barricade, 0, 5f),
+                Elem(PatternElementType.Coin, 1, 5f),
+                Elem(PatternElementType.Coin, 1, 8f),
+                Elem(PatternElementType.Barricade, 0, 14f),
+                Elem(PatternElementType.Barricade, 1, 14f),
+                Elem(PatternElementType.Coin, -1, 14f),
+                Elem(PatternElementType.Coin, -1, 17f),
+                Elem(PatternElementType.Zombie, 0, 21f)
+            }),
+
+            // 6. Emboscada de 2 zumbis + cura opcional
+            CreateRuntime("ZombieAmbush_WithHeal", 24f, 30f, 1.1f, new[]
+            {
+                Elem(PatternElementType.Zombie, -1, 6f),
                 Elem(PatternElementType.Coin, 1, 6f),
-                Elem(PatternElementType.Barricade, 0, 18f),
-                Elem(PatternElementType.Barricade, 1, 18f),
-                Elem(PatternElementType.Coin, -1, 18f),
-                Elem(PatternElementType.Coin, -1, 22f)
+                Elem(PatternElementType.Coin, 1, 9f),
+                Elem(PatternElementType.Barricade, 1, 14f),
+                Elem(PatternElementType.Heal, 0, 14f),
+                Elem(PatternElementType.Zombie, 1, 20f)
             }),
 
-            // 4. Emboscada de zumbi com recompensa de Shield
-            CreateRuntime("Zombie_WithShield", 36f, 80f, 1.0f, new[]
+            // 7. Diagonal de moedas com barricadas alternadas
+            CreateRuntime("Diagonal_CoinsSlalom", 22f, 0f, 1.1f, new[]
             {
-                Elem(PatternElementType.Shield, 0, 6f),
-                Elem(PatternElementType.Zombie, -1, 16f),
-                Elem(PatternElementType.Zombie, 1, 24f),
-                Elem(PatternElementType.Coin, 0, 20f),
-                Elem(PatternElementType.Coin, 0, 24f)
-            }),
-
-            // 5. Sprint com SpeedBoost e corredor de moedas
-            CreateRuntime("SpeedBoost_Corridor", 40f, 150f, 0.9f, new[]
-            {
-                Elem(PatternElementType.SpeedBoost, 1, 6f),
-                Elem(PatternElementType.Barricade, -1, 14f),
+                Elem(PatternElementType.Coin, -1, 4f),
+                Elem(PatternElementType.Barricade, 1, 5f),
+                Elem(PatternElementType.Coin, 0, 9f),
+                Elem(PatternElementType.Zombie, -1, 12f),
                 Elem(PatternElementType.Coin, 1, 14f),
-                Elem(PatternElementType.Coin, 1, 18f),
-                Elem(PatternElementType.Coin, 1, 22f),
-                Elem(PatternElementType.Barricade, 0, 26f),
-                Elem(PatternElementType.Zombie, -1, 30f)
+                Elem(PatternElementType.Barricade, 0, 16f),
+                Elem(PatternElementType.Coin, 1, 18f)
             }),
 
-            // 6. Onda intensa (alta distância) com Heal opcional
-            CreateRuntime("HighDifficulty_Gauntlet", 38f, 350f, 1.0f, new[]
+            // 8. Portão duplo com salto central + escudo de recompensa
+            CreateRuntime("DoubleGate_ShieldReward", 24f, 40f, 1.1f, new[]
             {
                 Elem(PatternElementType.Barricade, -1, 6f),
                 Elem(PatternElementType.Barricade, 1, 6f),
-                Elem(PatternElementType.Heal, 0, 10f),
-                Elem(PatternElementType.Zombie, 0, 18f),
-                Elem(PatternElementType.Barricade, -1, 26f),
-                Elem(PatternElementType.Zombie, 1, 28f),
-                Elem(PatternElementType.Coin, 0, 32f)
+                Elem(PatternElementType.Coin, 0, 6f),
+                Elem(PatternElementType.Barricade, 0, 13f),
+                Elem(PatternElementType.Coin, 0, 13f, 1.6f),
+                Elem(PatternElementType.Shield, 0, 18f),
+                Elem(PatternElementType.Zombie, -1, 21f)
+            }),
+
+            // 9. Horda na ponte (3 zumbis espaçados + moedas)
+            CreateRuntime("BridgeHorde_TripleZombie", 26f, 60f, 1.2f, new[]
+            {
+                Elem(PatternElementType.Zombie, -1, 5f),
+                Elem(PatternElementType.Coin, 1, 6f),
+                Elem(PatternElementType.Zombie, 1, 12f),
+                Elem(PatternElementType.Coin, 0, 13f),
+                Elem(PatternElementType.Barricade, -1, 18f),
+                Elem(PatternElementType.Zombie, 0, 21f),
+                Elem(PatternElementType.Coin, 1, 22f)
+            }),
+
+            // 10. Corredor de Speed Boost + Salto sobre barricada
+            CreateRuntime("TurboJump_Combo", 26f, 80f, 1.0f, new[]
+            {
+                Elem(PatternElementType.SpeedBoost, 0, 4f),
+                Elem(PatternElementType.Barricade, 0, 11f),
+                Elem(PatternElementType.Coin, 0, 11f, 1.6f),
+                Elem(PatternElementType.Barricade, -1, 18f),
+                Elem(PatternElementType.Barricade, 1, 18f),
+                Elem(PatternElementType.Coin, 0, 18f),
+                Elem(PatternElementType.Coin, 0, 21f)
+            }),
+
+            // 11. Cruzamento intenso: barricadas + zumbi + coração
+            CreateRuntime("Gauntlet_HealOpportunity", 26f, 120f, 1.1f, new[]
+            {
+                Elem(PatternElementType.Barricade, -1, 5f),
+                Elem(PatternElementType.Barricade, 1, 5f),
+                Elem(PatternElementType.Heal, 0, 8f),
+                Elem(PatternElementType.Zombie, 0, 13f),
+                Elem(PatternElementType.Barricade, -1, 19f),
+                Elem(PatternElementType.Zombie, 1, 21f),
+                Elem(PatternElementType.Coin, 0, 23f)
+            }),
+
+            // 12. Alta velocidade: chuva de moedas + zumbis + escudo
+            CreateRuntime("HighSpeed_Chaos", 26f, 200f, 1.2f, new[]
+            {
+                Elem(PatternElementType.Shield, -1, 4f),
+                Elem(PatternElementType.Barricade, 0, 7f),
+                Elem(PatternElementType.Zombie, 1, 10f),
+                Elem(PatternElementType.Zombie, -1, 14f),
+                Elem(PatternElementType.Barricade, 1, 18f),
+                Elem(PatternElementType.Zombie, 0, 20f),
+                Elem(PatternElementType.Coin, -1, 22f),
+                Elem(PatternElementType.Coin, 0, 23f),
+                Elem(PatternElementType.Coin, 1, 24f)
             })
         };
 
