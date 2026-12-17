@@ -80,7 +80,7 @@ Este projeto foi desenvolvido do zero na **Unity (`6000.3.25f1`)** utilizando **
   * `SpawnManager.cs`: Geração procedural periódica e independente por pista, configurando automaticamente o centro de faixa dos inimigos spawnados.
   * `Collectibles.cs`: Interação otimizada por gatilhos (`OnTriggerEnter` via `TryGetComponent<PlayerController>`), creditando moedas e aplicando cura, escudo e velocidade diretamente no jogador que coletou.
 * **Câmera, UI e Fluxo da Partida:**
-  * `GameFlowManager.cs` e `MenuContrastEnhancer.cs`: Orquestração da cena unificada (`Assets/Scenes/Game.unity`) no fluxo `Menu → Contagem Regressiva (3, 2, 1, GO!) → Playing` com preview 3D ao vivo na ponte, *blend* suave de câmera Cinemachine e reforço automático de contraste (*scrim* lateral e fundo translúcido nos botões).
+  * `GameFlowManager.cs`: Orquestração da cena unificada (`Assets/Scenes/Game.unity`) no fluxo `Menu → Contagem Regressiva (3, 2, 1, GO!) → Playing` com preview 3D ao vivo na ponte e *blend* suave de câmera Cinemachine.
   * `CameraManager.cs` e `CameraController.cs`: Vinculação automática das câmeras Cinemachine para Menu, Single Player ou Split-Screen Vertical (viewports `0..0.5` e `0.5..1` com `Channel01`/`Channel02` e desativação do `AudioListener` duplicado).
   * `UIManager.cs`, `BarManager.cs`, `CoinManager.cs`, `HealthBarController.cs` e `DistanceView.cs`: Vinculação individual por jogador das barras de power-ups, corações de vida, moedas, distância percorrida e avisos de eliminação.
   * `LevelCompleted.cs`, `MultiplayerMatchManager.cs` e `FinishLineTrigger.cs`: Controle de fim de fase/Game Over (Single Player) e regras competitivas de chegada, eliminação, desempate por distância, destaque visual do vencedor e placar comparativo (Multiplayer).
