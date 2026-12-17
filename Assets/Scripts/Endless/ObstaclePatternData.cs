@@ -64,191 +64,254 @@ public class ObstaclePatternData : ScriptableObject
     {
         List<ObstaclePatternData> list = new List<ObstaclePatternData>
         {
-            // 1. Abertura rápida: linha de moedas + barreira de concreto baixa + primeiro zumbi
-            CreateRuntime("Opening_CoinsAndZombie", 22f, 0f, 1.3f, new[]
-            {
-                Elem(PatternElementType.Coin, 0, 3f),
-                Elem(PatternElementType.Coin, 0, 6f),
-                Elem(PatternElementType.Coin, 0, 9f),
-                Elem(PatternElementType.LowConcreteBarrier, -1, 8f),
-                Elem(PatternElementType.Zombie, 1, 14f),
-                Elem(PatternElementType.HighBarrier, 0, 17f),
-                Elem(PatternElementType.Coin, 0, 17f, -0.35f)
-            }),
+            // 1. Abertura rápida: fila longa de moedas + barreira baixa + viga suspensa com trilha de slide
+            CreateRuntime("Opening_CoinsAndZombie", 24f, 0f, 1.3f, BuildElements(
+                CoinLine(0, 2.5f, 5, 1.8f),
+                new[]
+                {
+                    Elem(PatternElementType.LowConcreteBarrier, -1, 8f),
+                    Elem(PatternElementType.Zombie, 1, 14f),
+                    Elem(PatternElementType.HighBarrier, 0, 18f)
+                },
+                CoinLine(0, 15f, 5, 1.6f, -0.35f)
+            )),
 
-            // 2. Arco de moedas pulável sobre barricada central + muro lateral + zumbi
-            CreateRuntime("JumpArc_WithZombie", 22f, 0f, 1.3f, new[]
-            {
-                Elem(PatternElementType.Barricade, 0, 9f),
-                Elem(PatternElementType.FullBlocker, 1, 9f),
-                Elem(PatternElementType.Coin, 0, 6f, 0.5f),
-                Elem(PatternElementType.Coin, 0, 9f, 1.6f),
-                Elem(PatternElementType.Coin, 0, 12f, 0.5f),
-                Elem(PatternElementType.Zombie, -1, 17f),
-                Elem(PatternElementType.Coin, 1, 17f)
-            }),
+            // 2. Arco de 5 moedas pulável sobre barricada central + muro lateral + zumbi + fila de saída
+            CreateRuntime("JumpArc_WithZombie", 24f, 0f, 1.3f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.Barricade, 0, 9f),
+                    Elem(PatternElementType.FullBlocker, 1, 9f),
+                    Elem(PatternElementType.Zombie, -1, 18f)
+                },
+                CoinArc(0, 9f, 5, 1.5f, 1.6f),
+                CoinLine(1, 15.5f, 4, 1.8f)
+            )),
 
-            // 3. Escudo + dupla de zumbis + barreira de concreto
-            CreateRuntime("Shield_ZombieRush", 24f, 0f, 1.4f, new[]
-            {
-                Elem(PatternElementType.Shield, 0, 4f),
-                Elem(PatternElementType.Coin, 0, 8f),
-                Elem(PatternElementType.Zombie, 0, 13f),
-                Elem(PatternElementType.Zombie, -1, 17f),
-                Elem(PatternElementType.LowConcreteBarrier, 1, 19f),
-                Elem(PatternElementType.Coin, 0, 21f)
-            }),
+            // 3. Escudo + fila guiando até dupla de zumbis + barreira de concreto
+            CreateRuntime("Shield_ZombieRush", 25f, 0f, 1.4f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.Shield, 0, 3.5f),
+                    Elem(PatternElementType.Zombie, 0, 14f),
+                    Elem(PatternElementType.Zombie, -1, 18f),
+                    Elem(PatternElementType.LowConcreteBarrier, 1, 20f)
+                },
+                CoinLine(0, 6f, 4, 1.7f),
+                CoinLine(0, 17f, 4, 1.8f)
+            )),
 
-            // 4. Speed Boost + corredor de moedas desviando de muros e barricadas
-            CreateRuntime("SpeedBoost_LaneSprint", 26f, 15f, 1.2f, new[]
-            {
-                Elem(PatternElementType.SpeedBoost, 1, 4f),
-                Elem(PatternElementType.FullBlocker, -1, 9f),
-                Elem(PatternElementType.Coin, 1, 9f),
-                Elem(PatternElementType.Coin, 1, 12f),
-                Elem(PatternElementType.Coin, 1, 15f),
-                Elem(PatternElementType.HighBarrier, 0, 16f),
-                Elem(PatternElementType.Zombie, -1, 20f),
-                Elem(PatternElementType.Coin, 1, 21f)
-            }),
+            // 4. Speed Boost + corredor longo de 7 moedas desviando de muros e viga suspensa
+            CreateRuntime("SpeedBoost_LaneSprint", 28f, 15f, 1.2f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.SpeedBoost, 1, 3.5f),
+                    Elem(PatternElementType.FullBlocker, -1, 9f),
+                    Elem(PatternElementType.HighBarrier, 0, 17f),
+                    Elem(PatternElementType.Zombie, -1, 22f)
+                },
+                CoinLine(1, 7f, 7, 2.0f)
+            )),
 
             // 5. Zigue-zague rápido misturando muros altos e barreiras baixas (espaçamento justo para 2 faixas)
-            CreateRuntime("ZigZag_Fast", 28f, 20f, 1.2f, new[]
-            {
-                Elem(PatternElementType.FullBlocker, -1, 5f),
-                Elem(PatternElementType.LowConcreteBarrier, 0, 5f),
-                Elem(PatternElementType.Coin, 1, 5f),
-                Elem(PatternElementType.Coin, 1, 9f),
-                Elem(PatternElementType.Barricade, 0, 17f),
-                Elem(PatternElementType.FullBlocker, 1, 17f),
-                Elem(PatternElementType.Coin, -1, 17f),
-                Elem(PatternElementType.Coin, -1, 20f),
-                Elem(PatternElementType.Zombie, 0, 25f)
-            }),
+            CreateRuntime("ZigZag_Fast", 28f, 20f, 1.2f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.FullBlocker, -1, 5f),
+                    Elem(PatternElementType.LowConcreteBarrier, 0, 5f),
+                    Elem(PatternElementType.Barricade, 0, 17f),
+                    Elem(PatternElementType.FullBlocker, 1, 17f),
+                    Elem(PatternElementType.Zombie, 0, 25f)
+                },
+                CoinLine(1, 3.5f, 5, 1.7f),
+                CoinLine(-1, 15.5f, 5, 1.7f)
+            )),
 
-            // 6. Emboscada de 2 zumbis + viga suspensa + cura opcional
-            CreateRuntime("ZombieAmbush_WithHeal", 24f, 30f, 1.1f, new[]
-            {
-                Elem(PatternElementType.Zombie, -1, 6f),
-                Elem(PatternElementType.Coin, 1, 6f),
-                Elem(PatternElementType.Coin, 1, 9f),
-                Elem(PatternElementType.HighBarrier, 1, 14f),
-                Elem(PatternElementType.Heal, 0, 14f),
-                Elem(PatternElementType.Zombie, 1, 20f)
-            }),
+            // 6. Emboscada de 2 zumbis + viga suspensa com trilha de slide + cura opcional
+            CreateRuntime("ZombieAmbush_WithHeal", 26f, 30f, 1.1f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.Zombie, -1, 6f),
+                    Elem(PatternElementType.HighBarrier, 1, 15f),
+                    Elem(PatternElementType.Heal, 0, 15f),
+                    Elem(PatternElementType.Zombie, 1, 22f)
+                },
+                CoinLine(1, 4f, 4, 1.8f),
+                CoinLine(1, 12.5f, 4, 1.6f, -0.35f)
+            )),
 
-            // 7. Diagonal de moedas com barricadas e muro alternados
-            CreateRuntime("Diagonal_CoinsSlalom", 22f, 0f, 1.1f, new[]
-            {
-                Elem(PatternElementType.Coin, -1, 4f),
-                Elem(PatternElementType.FullBlocker, 1, 5f),
-                Elem(PatternElementType.Coin, 0, 9f),
-                Elem(PatternElementType.Zombie, -1, 12f),
-                Elem(PatternElementType.Coin, 1, 14f),
-                Elem(PatternElementType.LowConcreteBarrier, 0, 16f),
-                Elem(PatternElementType.Coin, 1, 18f)
-            }),
+            // 7. Diagonal fluida de moedas com muro e barreira alternados
+            CreateRuntime("Diagonal_CoinsSlalom", 24f, 0f, 1.1f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.FullBlocker, 1, 5f),
+                    Elem(PatternElementType.Zombie, -1, 13f),
+                    Elem(PatternElementType.LowConcreteBarrier, 0, 17f)
+                },
+                CoinLine(-1, 3f, 3, 1.7f),
+                CoinLine(0, 8.5f, 3, 1.7f),
+                CoinLine(1, 14f, 5, 1.7f)
+            )),
 
-            // 8. Portão duplo com salto central + escudo de recompensa
-            CreateRuntime("DoubleGate_ShieldReward", 26f, 40f, 1.1f, new[]
-            {
-                Elem(PatternElementType.FullBlocker, -1, 5f),
-                Elem(PatternElementType.FullBlocker, 1, 5f),
-                Elem(PatternElementType.Coin, 0, 5f),
-                Elem(PatternElementType.LowConcreteBarrier, 0, 15f),
-                Elem(PatternElementType.Coin, 0, 15f, 1.6f),
-                Elem(PatternElementType.Shield, 0, 20f),
-                Elem(PatternElementType.Zombie, -1, 23f)
-            }),
+            // 8. Portão duplo com fila central + arco de 5 moedas sobre barreira + escudo
+            CreateRuntime("DoubleGate_ShieldReward", 26f, 40f, 1.1f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.FullBlocker, -1, 5f),
+                    Elem(PatternElementType.FullBlocker, 1, 5f),
+                    Elem(PatternElementType.LowConcreteBarrier, 0, 15f),
+                    Elem(PatternElementType.Shield, 0, 21f),
+                    Elem(PatternElementType.Zombie, -1, 24f)
+                },
+                CoinLine(0, 3.5f, 4, 1.7f),
+                CoinArc(0, 15f, 5, 1.5f, 1.6f)
+            )),
 
-            // 9. Horda na ponte (3 zumbis espaçados + moedas)
-            CreateRuntime("BridgeHorde_TripleZombie", 26f, 60f, 1.2f, new[]
-            {
-                Elem(PatternElementType.Zombie, -1, 5f),
-                Elem(PatternElementType.Coin, 1, 6f),
-                Elem(PatternElementType.Zombie, 1, 12f),
-                Elem(PatternElementType.Coin, 0, 13f),
-                Elem(PatternElementType.HighBarrier, -1, 18f),
-                Elem(PatternElementType.Zombie, 0, 21f),
-                Elem(PatternElementType.Coin, 1, 22f)
-            }),
+            // 9. Horda na ponte (3 zumbis espaçados + fileiras alternadas de moedas)
+            CreateRuntime("BridgeHorde_TripleZombie", 28f, 60f, 1.2f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.Zombie, -1, 5f),
+                    Elem(PatternElementType.Zombie, 1, 13f),
+                    Elem(PatternElementType.HighBarrier, -1, 19f),
+                    Elem(PatternElementType.Zombie, 0, 23f)
+                },
+                CoinLine(1, 4f, 4, 1.8f),
+                CoinLine(0, 12f, 4, 1.8f),
+                CoinLine(1, 20f, 4, 1.8f)
+            )),
 
-            // 10. Corredor de Speed Boost + Salto + Slide (rota lateral livre para segurança em alta velocidade)
-            CreateRuntime("TurboJump_Combo", 30f, 80f, 1.0f, new[]
-            {
-                Elem(PatternElementType.SpeedBoost, 0, 4f),
-                Elem(PatternElementType.LowConcreteBarrier, 0, 11f),
-                Elem(PatternElementType.Coin, 0, 11f, 1.6f),
-                Elem(PatternElementType.FullBlocker, -1, 23f),
-                Elem(PatternElementType.HighBarrier, 0, 23f),
-                Elem(PatternElementType.Coin, 0, 23f, -0.35f),
-                Elem(PatternElementType.Coin, 0, 26f)
-            }),
+            // 10. Corredor de Speed Boost + Arco de Salto + Trilha de Slide
+            CreateRuntime("TurboJump_Combo", 30f, 80f, 1.0f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.SpeedBoost, 0, 3.5f),
+                    Elem(PatternElementType.LowConcreteBarrier, 0, 11f),
+                    Elem(PatternElementType.FullBlocker, -1, 23f),
+                    Elem(PatternElementType.HighBarrier, 0, 23f)
+                },
+                CoinArc(0, 11f, 5, 1.6f, 1.6f),
+                CoinLine(0, 20f, 5, 1.7f, -0.35f)
+            )),
 
-            // 11. Cruzamento intenso: muros + zumbi + coração
-            CreateRuntime("Gauntlet_HealOpportunity", 26f, 120f, 1.1f, new[]
-            {
-                Elem(PatternElementType.FullBlocker, -1, 5f),
-                Elem(PatternElementType.Barricade, 1, 5f),
-                Elem(PatternElementType.Heal, 0, 8f),
-                Elem(PatternElementType.Zombie, 0, 13f),
-                Elem(PatternElementType.LowConcreteBarrier, -1, 19f),
-                Elem(PatternElementType.Zombie, 1, 21f),
-                Elem(PatternElementType.Coin, 0, 23f)
-            }),
+            // 11. Cruzamento intenso: muros + cura + zumbis + fila de saída
+            CreateRuntime("Gauntlet_HealOpportunity", 26f, 120f, 1.1f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.FullBlocker, -1, 5f),
+                    Elem(PatternElementType.Barricade, 1, 5f),
+                    Elem(PatternElementType.Heal, 0, 8f),
+                    Elem(PatternElementType.Zombie, 0, 14f),
+                    Elem(PatternElementType.LowConcreteBarrier, -1, 19f),
+                    Elem(PatternElementType.Zombie, 1, 22f)
+                },
+                CoinLine(0, 3f, 3, 1.7f),
+                CoinLine(0, 18f, 5, 1.7f)
+            )),
 
-            // 12. Alta velocidade: chuva de moedas + zumbis + escudo
-            CreateRuntime("HighSpeed_Chaos", 26f, 200f, 1.2f, new[]
-            {
-                Elem(PatternElementType.Shield, -1, 4f),
-                Elem(PatternElementType.HighBarrier, 0, 7f),
-                Elem(PatternElementType.Zombie, 1, 10f),
-                Elem(PatternElementType.Zombie, -1, 14f),
-                Elem(PatternElementType.FullBlocker, 1, 18f),
-                Elem(PatternElementType.Zombie, 0, 20f),
-                Elem(PatternElementType.Coin, -1, 22f),
-                Elem(PatternElementType.Coin, 0, 23f),
-                Elem(PatternElementType.Coin, 1, 24f)
-            }),
+            // 12. Alta velocidade: escudo + viga com moedas + chuva de moedas no fim
+            CreateRuntime("HighSpeed_Chaos", 28f, 200f, 1.2f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.Shield, -1, 3.5f),
+                    Elem(PatternElementType.HighBarrier, 0, 8f),
+                    Elem(PatternElementType.Zombie, 1, 12f),
+                    Elem(PatternElementType.Zombie, -1, 16f),
+                    Elem(PatternElementType.FullBlocker, 1, 20f),
+                    Elem(PatternElementType.Zombie, 0, 22f)
+                },
+                CoinLine(0, 5.5f, 4, 1.6f, -0.35f),
+                CoinLine(-1, 20f, 4, 1.7f),
+                CoinLine(0, 24f, 3, 1.6f)
+            )),
 
-            // 13. Slide clássico: viga suspensa com moedas rente ao chão
-            CreateRuntime("SlideUnder_Coins", 22f, 0f, 1.5f, new[]
-            {
-                Elem(PatternElementType.HighBarrier, 0, 8f),
-                Elem(PatternElementType.Coin, 0, 5f, -0.35f),
-                Elem(PatternElementType.Coin, 0, 8f, -0.35f),
-                Elem(PatternElementType.Coin, 0, 11f, -0.35f),
-                Elem(PatternElementType.LowConcreteBarrier, -1, 15f),
-                Elem(PatternElementType.Zombie, 1, 18f)
-            }),
+            // 13. Slide clássico: viga suspensa com longa trilha de 6 moedas rente ao chão
+            CreateRuntime("SlideUnder_Coins", 24f, 0f, 1.5f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.HighBarrier, 0, 8.5f),
+                    Elem(PatternElementType.LowConcreteBarrier, -1, 17f),
+                    Elem(PatternElementType.Zombie, 1, 20f)
+                },
+                CoinLine(0, 4.5f, 6, 1.6f, -0.35f),
+                CoinArc(-1, 17f, 3, 1.6f, 1.6f)
+            )),
 
-            // 14. Muros altos obrigando troca de faixa + zumbi afastado do gargalo
-            CreateRuntime("FullBlocker_Slalom", 28f, 0f, 1.4f, new[]
-            {
-                Elem(PatternElementType.FullBlocker, -1, 5f),
-                Elem(PatternElementType.FullBlocker, 0, 5f),
-                Elem(PatternElementType.Coin, 1, 5f),
-                Elem(PatternElementType.Coin, 1, 9f),
-                Elem(PatternElementType.HighBarrier, 1, 15f),
-                Elem(PatternElementType.FullBlocker, -1, 15f),
-                Elem(PatternElementType.Coin, 0, 15f),
-                Elem(PatternElementType.Zombie, 1, 24f)
-            }),
+            // 14. Muros altos obrigando troca de faixa + fila longa na rota livre + zumbi afastado
+            CreateRuntime("FullBlocker_Slalom", 28f, 0f, 1.4f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.FullBlocker, -1, 5f),
+                    Elem(PatternElementType.FullBlocker, 0, 5f),
+                    Elem(PatternElementType.HighBarrier, 1, 15f),
+                    Elem(PatternElementType.FullBlocker, -1, 15f),
+                    Elem(PatternElementType.Zombie, 1, 24f)
+                },
+                CoinLine(1, 3.5f, 5, 1.8f),
+                CoinLine(0, 13.5f, 5, 1.8f)
+            )),
 
-            // 15. Combo Subway Surfers: Pula -> Desliza -> Troca de Faixa (espaçamento seguro em alta velocidade)
-            CreateRuntime("Jump_Slide_Dodge_Combo", 32f, 15f, 1.4f, new[]
-            {
-                Elem(PatternElementType.LowConcreteBarrier, 0, 5f),
-                Elem(PatternElementType.Coin, 0, 5f, 1.6f),
-                Elem(PatternElementType.HighBarrier, 0, 17f),
-                Elem(PatternElementType.Coin, 0, 17f, -0.35f),
-                Elem(PatternElementType.FullBlocker, 0, 27f),
-                Elem(PatternElementType.Coin, 1, 27f),
-                Elem(PatternElementType.SpeedBoost, 1, 30f)
-            })
+            // 15. Combo Subway Surfers: Pula (arco 5 moedas) -> Desliza (fila 5 moedas) -> Troca de Faixa (fila 4 moedas)
+            CreateRuntime("Jump_Slide_Dodge_Combo", 33f, 15f, 1.4f, BuildElements(
+                new[]
+                {
+                    Elem(PatternElementType.LowConcreteBarrier, 0, 6f),
+                    Elem(PatternElementType.HighBarrier, 0, 17f),
+                    Elem(PatternElementType.FullBlocker, 0, 27f),
+                    Elem(PatternElementType.SpeedBoost, 1, 31.5f)
+                },
+                CoinArc(0, 6f, 5, 1.5f, 1.6f),
+                CoinLine(0, 14f, 5, 1.6f, -0.35f),
+                CoinLine(1, 24f, 4, 1.7f)
+            ))
         };
 
         return list.ToArray();
+    }
+
+    private static PatternElement[] BuildElements(params PatternElement[][] groups)
+    {
+        int total = 0;
+        for (int i = 0; i < groups.Length; i++)
+            if (groups[i] != null) total += groups[i].Length;
+
+        PatternElement[] result = new PatternElement[total];
+        int cursor = 0;
+        for (int i = 0; i < groups.Length; i++)
+        {
+            if (groups[i] == null) continue;
+            for (int j = 0; j < groups[i].Length; j++)
+                result[cursor++] = groups[i][j];
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Gera uma fileira contínua de moedas na faixa informada.
+    /// </summary>
+    private static PatternElement[] CoinLine(int lane, float startZ, int count, float spacing = 1.8f, float yOffset = 0f)
+    {
+        PatternElement[] coins = new PatternElement[count];
+        for (int i = 0; i < count; i++)
+            coins[i] = Elem(PatternElementType.Coin, lane, startZ + (i * spacing), yOffset);
+        return coins;
+    }
+
+    /// <summary>
+    /// Gera um arco parabólico de moedas centrado sobre um obstáculo pulável.
+    /// </summary>
+    private static PatternElement[] CoinArc(int lane, float centerZ, int count = 5, float spacing = 1.5f, float peakY = 1.6f)
+    {
+        PatternElement[] coins = new PatternElement[count];
+        float halfSpan = (count - 1) * 0.5f;
+        for (int i = 0; i < count; i++)
+        {
+            float normalized = halfSpan > 0f ? (i - halfSpan) / halfSpan : 0f; // -1 a +1
+            float y = peakY * (1f - (normalized * normalized));
+            float z = centerZ + ((i - halfSpan) * spacing);
+            coins[i] = Elem(PatternElementType.Coin, lane, z, y);
+        }
+        return coins;
     }
 
     private static ObstaclePatternData CreateRuntime(string name, float length, float minDist, float weight, PatternElement[] elements)

@@ -1,15 +1,14 @@
-using UnityEngine;
-using UnityEngine.InputSystem;
-using System.Collections;
-using UnityEngine.Playables;
 using System;
+using System.Collections;
+using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(Animator))]
 [RequireComponent(typeof(PlayerInput))]
 [RequireComponent(typeof(CameraController))]
-[RequireComponent(typeof(LaneController))] 
+[RequireComponent(typeof(LaneController))]
 [RequireComponent(typeof(AudioSource))]
 public class PlayerController : MonoBehaviour
 {
@@ -18,33 +17,34 @@ public class PlayerController : MonoBehaviour
     public static PlayerController Instance { get; private set; }
 
     public int PlayerIndex { get; private set; } = 0;
-    public bool IsDead => dead;
+    public bool IsDead => health != null ? health.IsDead : dead;
     public int CoinsCollected { get; private set; } = 0;
     public int EnemiesDefeated { get; private set; } = 0;
     public float DistanceTravelled => accumulatedDistanceOffset + Mathf.Abs(transform.position.z - startZPosition);
-    public float CurrentSpeed => baseSpeed * speedMultiplier;
+    public float CurrentSpeed => baseSpeed * (powerUps != null ? powerUps.SpeedMultiplier : 1f);
     public float MaxSpeed => maxSpeed;
+    public bool IsSliding => isSliding;
+
+    public PlayerHealth Health => health;
+    public PlayerPowerUps PowerUps => powerUps;
+    public PlayerInputHandler InputHandler => inputHandler;
 
     public event Action<PlayerController, int, int> OnHealthChanged;
     public event Action<PlayerController> OnPlayerDied;
     public event Action<PlayerController, int> OnCoinsChanged;
     public event Action<PlayerController, int> OnEnemiesDefeatedChanged;
 
-    private bool useGlobalPlayerStats = true;
-    private float startZPosition;
-
-    // Input dedicado para modo Split-Screen (evita conflito de teclado compartilhado)
-    private InputActionAsset runtimeInputActions;
-    private InputActionMap runtimeActionMap;
-    private InputAction runtimeMoveAction;
-    
     private CharacterController characterController;
     private PlayerInput playerInput;
     private Animator animator;
     private CameraController cameraController;
-    private LaneController laneController; 
+    private LaneController laneController;
     private AudioSource audioSource;
-    
+
+    private PlayerHealth health;
+    private PlayerPowerUps powerUps;
+    private PlayerInputHandler inputHandler;
+
     [Header("UI Power-Ups")]
     [SerializeField] private BarManager speedBoostBar;
     [SerializeField] private BarManager shieldBar;
@@ -70,10 +70,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float inputAxisDeadzone = 0.5f;
     private float jumpBufferTimer = 0f;
     private float coyoteTimer = 0f;
-    private int lastInputX = 0;
-    private int lastInputY = 0;
-
-    public bool IsSliding => isSliding;
 
     [Header("Configurações de vida")]
     [SerializeField] private int maxHealth = 3;
@@ -81,71 +77,68 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private bool dead = false;
     [SerializeField] private float invincibilityDuration = 1.5f;
     [SerializeField] private bool isInvincible = false;
-    private bool shieldActive = false;
 
     public UnityEvent onPlayerDeath;
 
     private float verticalVelocity;
-    private Vector3 forwardVelocity;
-    private Vector3 horizontalVelocity;
-    private Vector3 verticalVelocityVector;
-    private Vector3 targetPosition;
     private float baseSpeed;
-    private float speedMultiplier = 1f;
-    
+    private float startZPosition;
+    private float accumulatedDistanceOffset = 0f;
+
     [Header("Incremento de Velocidade")]
     [SerializeField] private float speedIncreaseAmount = 0.1f;
     [SerializeField] private float speedIncreaseInterval = 1f;
     [SerializeField] private float maxSpeed = 16f;
     private float nextSpeedIncreaseTime;
-    private float accumulatedDistanceOffset = 0f;
 
     [Header("Áudio de Passos (Pitch por Velocidade)")]
     [SerializeField] private float minFootstepPitch = 0.95f;
     [SerializeField] private float maxFootstepPitch = 1.25f;
     [SerializeField] private float speedBoostFootstepPitch = 1.35f;
 
-    // Variáveis para controlar as Corrotinas ativas
-    private Coroutine speedBoostCoroutine;
-    private Coroutine shieldCoroutine;
-
     void Awake()
     {
-        // Singleton (apenas para Player 1 / single player)
         if (Instance == null)
-        {
             Instance = this;
-        }
-        
+
         characterController = GetComponent<CharacterController>();
         if (characterController != null)
         {
             originalControllerHeight = characterController.height;
             originalControllerCenter = characterController.center;
         }
+
         playerInput = GetComponent<PlayerInput>();
         animator = GetComponent<Animator>();
         cameraController = GetComponent<CameraController>();
-        laneController = GetComponent<LaneController>(); 
+        laneController = GetComponent<LaneController>();
         audioSource = GetComponent<AudioSource>();
 
-        currentHealth = maxHealth;
+        SetupSubcomponents();
+
         startZPosition = transform.position.z;
-        useGlobalPlayerStats = GameSettings.Instance == null || !GameSettings.Instance.IsTwoPlayerMode;
-
-        if (useGlobalPlayerStats && PlayerStats.Instance != null)
-        {
-            PlayerStats.Instance.SetMaxTotalHealth(maxHealth);
-            PlayerStats.Instance.SetMaxHealth(maxHealth);
-            HealPlayer(maxHealth); // Atualiza UI de vida
-        }
-        else
-        {
-            OnHealthChanged?.Invoke(this, currentHealth, maxHealth);
-        }
-
         baseSpeed = speed;
         nextSpeedIncreaseTime = Time.time + speedIncreaseInterval;
+    }
+
+    private void SetupSubcomponents()
+    {
+        bool useGlobalStats = GameSettings.Instance == null || !GameSettings.Instance.IsTwoPlayerMode;
+
+        health = GetComponent<PlayerHealth>() ?? gameObject.AddComponent<PlayerHealth>();
+        health.OnHealthChanged += HandleHealthChanged;
+        health.OnDamaged += HandlePlayerDamaged;
+        health.OnDied += HandlePlayerDied;
+        health.Configure(maxHealth, invincibilityDuration, useGlobalStats);
+
+        powerUps = GetComponent<PlayerPowerUps>() ?? gameObject.AddComponent<PlayerPowerUps>();
+        powerUps.Configure(powerUpBonus, speedBoostBar, shieldBar);
+
+        inputHandler = GetComponent<PlayerInputHandler>() ?? gameObject.AddComponent<PlayerInputHandler>();
+        inputHandler.Configure(playerInput, inputAxisDeadzone);
+        inputHandler.OnJumpPressed += BufferJump;
+        inputHandler.OnSlidePressed += Slider;
+        inputHandler.OnHorizontalPressed += HandleHorizontalMove;
     }
 
     /// <summary>
@@ -154,22 +147,18 @@ public class PlayerController : MonoBehaviour
     public void Initialize(int playerIndex, float trackCenterX, bool isMultiplayer)
     {
         PlayerIndex = playerIndex;
-        useGlobalPlayerStats = !isMultiplayer;
         startZPosition = transform.position.z;
 
         if (laneController != null)
-        {
             laneController.SetCenterLaneX(trackCenterX);
-        }
 
-        OnHealthChanged?.Invoke(this, currentHealth, maxHealth);
+        if (health != null)
+            health.SetUseGlobalStats(!isMultiplayer);
+
         OnCoinsChanged?.Invoke(this, CoinsCollected);
         OnEnemiesDefeatedChanged?.Invoke(this, EnemiesDefeated);
     }
 
-    /// <summary>
-    /// Interrompe a corrida e os inputs do jogador (usado ao encerrar a partida).
-    /// </summary>
     public void StopPlayer()
     {
         allowMovement = false;
@@ -178,9 +167,6 @@ public class PlayerController : MonoBehaviour
         if (audioSource != null && audioSource.isPlaying) audioSource.Stop();
     }
 
-    /// <summary>
-    /// Libera ou bloqueia a movimentação do jogador (usado no estado Menu e Contagem Regressiva).
-    /// </summary>
     public void SetMovementAllowed(bool allowed)
     {
         allowMovement = allowed;
@@ -194,8 +180,6 @@ public class PlayerController : MonoBehaviour
         else
         {
             DisableInput();
-            lastInputX = 0;
-            lastInputY = 0;
             jumpBufferTimer = 0f;
             coyoteTimer = 0f;
             if (animator != null) animator.SetFloat("Speed", 0f);
@@ -203,9 +187,6 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Desloca o jogador com segurança durante um rebase de Floating Origin sem alterar DistanceTravelled.
-    /// </summary>
     public void ApplyOriginShift(Vector3 shift)
     {
         accumulatedDistanceOffset += Mathf.Abs(transform.position.z - startZPosition);
@@ -225,9 +206,6 @@ public class PlayerController : MonoBehaviour
         startZPosition = transform.position.z;
     }
 
-    /// <summary>
-    /// Aplica um incremento de velocidade respeitando o teto maxSpeed (também útil em testes).
-    /// </summary>
     public void AdvanceSpeedStep()
     {
         baseSpeed = Mathf.Min(baseSpeed + speedIncreaseAmount, maxSpeed);
@@ -256,47 +234,44 @@ public class PlayerController : MonoBehaviour
     private void HandleMovement()
     {
         if (characterController == null || cameraController == null) return;
-
-        bool flowControl = CheckMovementAllowed();
-        if (!flowControl) return; 
+        if (!CheckMovementAllowed()) return;
 
         Vector3 cameraForward = cameraController.GetCameraForwardDirection();
-
-        float finalSpeed = baseSpeed * speedMultiplier;
-        forwardVelocity = cameraForward * finalSpeed;
-
-        horizontalVelocity = laneController.CalculateLaneMovement(transform.position);
+        Vector3 forwardVelocity = cameraForward * CurrentSpeed;
+        Vector3 horizontalVelocity = laneController.CalculateLaneMovement(transform.position);
 
         UpdateGravityAndJump();
-        verticalVelocityVector = Vector3.up * verticalVelocity;
+        Vector3 verticalVelocityVector = Vector3.up * verticalVelocity;
 
-        targetPosition = forwardVelocity + horizontalVelocity + verticalVelocityVector;
-        characterController.Move(targetPosition * Time.deltaTime);
+        Vector3 moveDelta = (forwardVelocity + horizontalVelocity + verticalVelocityVector) * Time.deltaTime;
+        characterController.Move(moveDelta);
     }
 
     private bool CheckMovementAllowed()
     {
-        if (!allowMovement || dead)
+        if (!allowMovement || IsDead)
         {
-            animator.SetFloat("Speed", 0);
-            if(audioSource != null && audioSource.isPlaying) audioSource.Stop();
+            if (animator != null) animator.SetFloat("Speed", 0f);
+            if (audioSource != null && audioSource.isPlaying) audioSource.Stop();
             return false;
         }
-        else
-        {
-            animator.SetFloat("Speed", 1);
-            if (audioSource != null)
-            {
-                float speedRatio = maxSpeed > speed ? Mathf.Clamp01((baseSpeed - speed) / (maxSpeed - speed)) : 0f;
-                float targetPitch = Mathf.Lerp(minFootstepPitch, maxFootstepPitch, speedRatio);
-                if (speedMultiplier > 1.01f)
-                    targetPitch = Mathf.Max(targetPitch, speedBoostFootstepPitch);
 
-                audioSource.pitch = Mathf.Lerp(audioSource.pitch, targetPitch, Time.deltaTime * 6f);
-                if (!audioSource.isPlaying) audioSource.Play();
-            }
-        }
+        if (animator != null) animator.SetFloat("Speed", 1f);
+        UpdateFootstepAudio();
         return true;
+    }
+
+    private void UpdateFootstepAudio()
+    {
+        if (audioSource == null) return;
+
+        float speedRatio = maxSpeed > speed ? Mathf.Clamp01((baseSpeed - speed) / (maxSpeed - speed)) : 0f;
+        float targetPitch = Mathf.Lerp(minFootstepPitch, maxFootstepPitch, speedRatio);
+        if (powerUps != null && powerUps.HasSpeedBoost)
+            targetPitch = Mathf.Max(targetPitch, speedBoostFootstepPitch);
+
+        audioSource.pitch = Mathf.Lerp(audioSource.pitch, targetPitch, Time.deltaTime * 6f);
+        if (!audioSource.isPlaying) audioSource.Play();
     }
 
     private void UpdateGravityAndJump()
@@ -304,7 +279,7 @@ public class PlayerController : MonoBehaviour
         if (characterController.isGrounded)
         {
             coyoteTimer = coyoteTimeDuration;
-            if (verticalVelocity < 0) verticalVelocity = -2f;
+            if (verticalVelocity < 0f) verticalVelocity = -2f;
         }
         else
         {
@@ -316,58 +291,31 @@ public class PlayerController : MonoBehaviour
         {
             jumpBufferTimer = Mathf.Max(0f, jumpBufferTimer - Time.deltaTime);
             if (characterController.isGrounded || coyoteTimer > 0f)
-            {
                 ExecuteJump();
-            }
         }
     }
 
     public void OnMove(InputAction.CallbackContext context)
     {
-        if (context.canceled)
-        {
-            lastInputX = 0;
-            lastInputY = 0;
-            return;
-        }
+        inputHandler?.HandleMoveContext(context, !IsDead && allowMovement);
+    }
 
-        if (!context.performed || dead || !allowMovement) return;
+    private void HandleHorizontalMove(int currX)
+    {
+        Vector3 cameraRight = cameraController.GetCameraRightDirection();
+        float dotProduct = Vector3.Dot(cameraRight, Vector3.right);
+        int direction = currX < 0
+            ? (dotProduct > 0f ? -1 : 1)
+            : (dotProduct > 0f ? 1 : -1);
 
-        Vector2 input = context.ReadValue<Vector2>();
-
-        int currX = input.x > inputAxisDeadzone ? 1 : (input.x < -inputAxisDeadzone ? -1 : 0);
-        int currY = input.y > inputAxisDeadzone ? 1 : (input.y < -inputAxisDeadzone ? -1 : 0);
-
-        // Detecção por borda de subida em cada eixo separadamente (evita disparos duplicados ao combinar teclas)
-        if (currY != lastInputY)
-        {
-            if (currY > 0) BufferJump();
-            else if (currY < 0) Slider();
-        }
-
-        // Permite troca de faixa imediata (incluindo toque duplo rápido ou reversão no meio da transição)
-        if (currX != lastInputX && currX != 0)
-        {
-            Vector3 cameraRight = cameraController.GetCameraRightDirection();
-            float dotProduct = Vector3.Dot(cameraRight, Vector3.right);
-            int direction = currX < 0
-                ? (dotProduct > 0 ? -1 : 1)
-                : (dotProduct > 0 ? 1 : -1);
-
-            laneController.MoveLane(direction);
-        }
-
-        lastInputX = currX;
-        lastInputY = currY;
+        laneController.MoveLane(direction);
     }
 
     private void BufferJump()
     {
         jumpBufferTimer = jumpBufferDuration;
         if (characterController != null && (characterController.isGrounded || coyoteTimer > 0f))
-        {
             ExecuteJump();
-        }
     }
 
     private void ExecuteJump()
@@ -387,16 +335,12 @@ public class PlayerController : MonoBehaviour
 
     private void Slider()
     {
-        if (dead || !allowMovement) return;
+        if (IsDead || !allowMovement) return;
 
-        // Cancela buffer de pulo caso o jogador decida mergulhar para o slide
         jumpBufferTimer = 0f;
 
-        // Fast-fall se o jogador apertar Slide no ar (responsividade estilo Subway Surfers)
         if (characterController != null && !characterController.isGrounded && verticalVelocity > -jumpForce * 1.4f)
-        {
             verticalVelocity = -jumpForce * 1.4f;
-        }
 
         if (isSliding) return;
 
@@ -446,195 +390,79 @@ public class PlayerController : MonoBehaviour
         isSliding = false;
     }
 
+    // --- Delegação de Vida / Dano ---
     public void DamagePlayer()
     {
-        if (isInvincible || dead || shieldActive) return;
-        currentHealth = Mathf.Max(0, currentHealth - 1);
-
-        if (useGlobalPlayerStats && PlayerStats.Instance != null)
-        {
-            PlayerStats.Instance.TakeDamage(1);
-        }
-        OnHealthChanged?.Invoke(this, currentHealth, maxHealth);
-
-        if (currentHealth <= 0)
-        {
-            dead = true;
-            animator.SetTrigger("Dead");
-            DisableInput();
-            cameraController.ActivateDeathCamera();
-            OnPlayerDied?.Invoke(this);
-            if (onPlayerDeath != null) StartCoroutine(onPlayerDeathCoroutine());
-        }
-        else
-        {
-            animator.SetTrigger("Hit");
-        }
-        StartCoroutine(InvincibilityCoroutine());
+        health?.TakeDamage(getIsShield());
     }
-
-    private IEnumerator onPlayerDeathCoroutine()
-    {
-        yield return new WaitForSeconds(3f);
-        if (onPlayerDeath != null) onPlayerDeath.Invoke();
-    }
-    
 
     public void HealPlayer(int amount)
     {
-        if (dead) return;
-        currentHealth += amount;
-        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
-
-        if (useGlobalPlayerStats && PlayerStats.Instance != null)
-        {
-            PlayerStats.Instance.Heal(amount);
-        }
-        OnHealthChanged?.Invoke(this, currentHealth, maxHealth);
+        health?.Heal(amount);
     }
 
-    private IEnumerator InvincibilityCoroutine()
+    private void HandleHealthChanged(int current, int max)
     {
-        isInvincible = true;
-        yield return new WaitForSeconds(invincibilityDuration);
-        isInvincible = false;
+        currentHealth = current;
+        dead = health != null && health.IsDead;
+        isInvincible = health != null && health.IsInvincible;
+        OnHealthChanged?.Invoke(this, current, max);
     }
 
-    public void DisableInput()
+    private void HandlePlayerDamaged()
     {
-        if (runtimeActionMap != null)
-        {
-            runtimeActionMap.Disable();
-            return;
-        }
-        if (playerInput != null) playerInput.DeactivateInput();
+        if (animator != null) animator.SetTrigger("Hit");
     }
 
-    public void EnableInput()
+    private void HandlePlayerDied()
     {
-        if (runtimeActionMap != null)
-        {
-            runtimeActionMap.Enable();
-            return;
-        }
-        if (playerInput != null) playerInput.ActivateInput();
+        dead = true;
+        if (animator != null) animator.SetTrigger("Dead");
+        DisableInput();
+        cameraController?.ActivateDeathCamera();
+        OnPlayerDied?.Invoke(this);
+        if (onPlayerDeath != null) StartCoroutine(OnPlayerDeathCoroutine());
     }
 
-    /// <summary>
-    /// Configura um InputActionAsset clonado por jogador no modo Split-Screen,
-    /// permitindo que WASD (Player 1) e Setas (Player 2) compartilhem o mesmo teclado
-    /// sem conflito no PlayerInput, com suporte opcional a Gamepad.
-    /// </summary>
+    private IEnumerator OnPlayerDeathCoroutine()
+    {
+        yield return new WaitForSeconds(3f);
+        onPlayerDeath?.Invoke();
+    }
+
+    // --- Delegação de Input ---
+    public void DisableInput() => inputHandler?.DisableInput();
+    public void EnableInput() => inputHandler?.EnableInput();
+
     public void ConfigureMultiplayerInput(InputActionAsset sourceAsset, string actionMapName, InputDevice optionalGamepad = null)
     {
-        if (sourceAsset == null)
-        {
-            Debug.LogWarning($"PlayerController (P{PlayerIndex + 1}): InputActionAsset nulo para modo multiplayer.");
-            return;
-        }
-
-        CleanupRuntimeInput();
-
-        if (playerInput != null)
-        {
-            playerInput.DeactivateInput();
-            playerInput.enabled = false;
-        }
-
-        runtimeInputActions = Instantiate(sourceAsset);
-
-        var devices = new System.Collections.Generic.List<InputDevice>();
-        if (Keyboard.current != null) devices.Add(Keyboard.current);
-        if (optionalGamepad != null) devices.Add(optionalGamepad);
-        if (devices.Count > 0)
-        {
-            runtimeInputActions.devices = devices.ToArray();
-        }
-
-        runtimeActionMap = runtimeInputActions.FindActionMap(actionMapName, true);
-        runtimeMoveAction = runtimeActionMap.FindAction("Move", true);
-        runtimeMoveAction.performed += OnMove;
-        runtimeMoveAction.canceled += OnMove;
-        runtimeActionMap.Enable();
+        inputHandler?.ConfigureMultiplayerInput(sourceAsset, actionMapName, optionalGamepad, PlayerIndex, OnMove);
     }
 
-    private void CleanupRuntimeInput()
-    {
-        if (runtimeMoveAction != null)
-        {
-            runtimeMoveAction.performed -= OnMove;
-            runtimeMoveAction.canceled -= OnMove;
-            runtimeMoveAction = null;
-        }
-
-        if (runtimeActionMap != null)
-        {
-            runtimeActionMap.Disable();
-            runtimeActionMap = null;
-        }
-
-        if (runtimeInputActions != null)
-        {
-            Destroy(runtimeInputActions);
-            runtimeInputActions = null;
-        }
-    }
-
-    private void OnDestroy()
-    {
-        CleanupRuntimeInput();
-        if (Instance == this)
-            Instance = null;
-    }
-
-    /// <summary>
-    /// Define as barras de UI para os power-ups (usado pelo UIManager)
-    /// </summary>
+    // --- Delegação de Power-Ups ---
     public void SetUIBars(BarManager speedBoost, BarManager shield)
     {
-        speedBoostBar = speedBoost;
-        shieldBar = shield;
-        Debug.Log($"UI Bars atribuídas ao player: SpeedBoost={speedBoost != null}, Shield={shield != null}");
+        powerUps?.SetUIBars(speedBoost, shield);
     }
 
-    // --- LÓGICA DE SPEED BOOST CORRIGIDA ---
     public void ApplySpeedBoost(float duration, float effectValue)
     {
-        float finalDuration = duration * powerUpBonus;
-        
-        // Se já existe uma corrotina rodando, para ela IMEDIATAMENTE
-        if (speedBoostCoroutine != null)
-        {
-            StopCoroutine(speedBoostCoroutine);
-            // Reseta o timer com a nova duração
-            if (speedBoostBar != null) speedBoostBar.ResetTimer(finalDuration);
-        }
-        else
-        {
-            // Inicia a barra do zero
-            if (speedBoostBar != null) speedBoostBar.StartTimer(finalDuration);
-        }
-
-        // Inicia a nova corrotina e guarda a referência
-        speedBoostCoroutine = StartCoroutine(SpeedBoostCoroutine(finalDuration, effectValue));
+        powerUps?.ApplySpeedBoost(duration, effectValue);
     }
 
-    private IEnumerator SpeedBoostCoroutine(float duration, float effectValue)
+    public void ApplyShield(float duration)
     {
-        speedMultiplier = effectValue;
-        
-        yield return new WaitForSeconds(duration);
-        
-        speedMultiplier = 1f;
-        speedBoostCoroutine = null;
-        
-        if (speedBoostBar != null) speedBoostBar.StopTimer();
+        powerUps?.ApplyShield(duration);
     }
-    
+
+    public bool getIsShield() => powerUps != null && powerUps.IsShieldActive;
+    public int GetCurrentHealth() => health != null ? health.CurrentHealth : currentHealth;
+    public int GetMaxHealth() => health != null ? health.MaxHealth : maxHealth;
+
     private void UpdateSpeedIncrease()
     {
-        if (dead || !allowMovement) return;
-        
+        if (IsDead || !allowMovement) return;
+
         if (Time.time >= nextSpeedIncreaseTime)
         {
             AdvanceSpeedStep();
@@ -642,54 +470,23 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // --- LÓGICA DE SHIELD CORRIGIDA ---
-    public void ApplyShield(float duration)
+    private void OnDestroy()
     {
-        float finalDuration = duration * powerUpBonus;
-        
-        // Para a corrotina anterior se existir
-        if (shieldCoroutine != null)
+        if (health != null)
         {
-            StopCoroutine(shieldCoroutine);
-            // Reseta o timer com a nova duração
-            if (shieldBar != null) shieldBar.ResetTimer(finalDuration);
+            health.OnHealthChanged -= HandleHealthChanged;
+            health.OnDamaged -= HandlePlayerDamaged;
+            health.OnDied -= HandlePlayerDied;
         }
-        else
+
+        if (inputHandler != null)
         {
-            // Inicia a barra do zero
-            if (shieldBar != null) shieldBar.StartTimer(finalDuration);
+            inputHandler.OnJumpPressed -= BufferJump;
+            inputHandler.OnSlidePressed -= Slider;
+            inputHandler.OnHorizontalPressed -= HandleHorizontalMove;
         }
-        
-        // Inicia e guarda referência
-        shieldCoroutine = StartCoroutine(ShieldCoroutine(finalDuration));
-    }
 
-    private IEnumerator ShieldCoroutine(float duration)
-    {
-        shieldActive = true;
-        Debug.Log("Shield ativado!");
-        
-        yield return new WaitForSeconds(duration);
-        
-        shieldActive = false;
-        shieldCoroutine = null;
-        Debug.Log("Shield desativado!");
-        
-        if (shieldBar != null) shieldBar.StopTimer();
-    }
-
-    public bool getIsShield()
-    {
-        return shieldActive;
-    }
-
-    public int GetCurrentHealth()
-    {
-        return currentHealth;
-    }
-
-    public int GetMaxHealth()
-    {
-        return maxHealth;
+        if (Instance == this)
+            Instance = null;
     }
 }
