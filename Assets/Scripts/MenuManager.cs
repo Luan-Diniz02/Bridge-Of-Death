@@ -1,105 +1,112 @@
 using UnityEngine;
-using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Single Responsibility: Gerencia apenas a navegação entre menus
-/// Dependency Inversion: Depende de abstrações (ISettingsManager) não de implementações concretas
-/// Open/Closed: Aberto para extensão (novos gerenciadores) fechado para modificação
+/// Gerencia a navegação unificada entre Menu Inicial, Menu de Pausa e Configurações
+/// em um único Canvas, com retorno sensível ao contexto (Menu vs. Pausa).
 /// </summary>
 public class MenuManager : MonoBehaviour
 {
+    [Header("Configuração Geral")]
     [SerializeField] private int targetFrameRate = 60;
+
+    [Header("Painéis Principais")]
     [SerializeField] private GameObject mainMenu;
+    [SerializeField] private GameObject pauseMenu;
     [SerializeField] private GameObject settingsMenu;
+    [SerializeField] private GameObject playMenu, storeMenu, exitMenu;
+
+    [Header("Abas de Configurações")]
     [SerializeField] private GameObject audioPanel, videoPanel, creditsPanel;
     [SerializeField] private GameObject buttonAudioPressed, buttonVideoPressed, buttonCreditsPressed;
-    [SerializeField] private GameObject playMenu, storeMenu, exitMenu;
+
+    [Header("HUD e Pausa")]
     [SerializeField] private GameObject pauseButton;
     [SerializeField] private GameObject UI_Gameplay;
+
+    [Header("Áudio de Fundo")]
     [SerializeField] private AudioSource audioSourceBackground;
     [SerializeField] private AudioClip audioClipMenu, audioClipGameplay;
-    
-    [Header("Settings Managers")]
+
+    [Header("Gerenciadores")]
     [SerializeField] private AudioSettingsManager audioSettings;
     [SerializeField] private VideoSettingsManager videoSettings;
-    
+    [SerializeField] private SimpleStoreManager storeManager;
+
     private SettingsDataManager dataManager;
+    private bool isPaused = false;
+
+    public bool IsPaused => isPaused;
 
     private void Awake()
     {
         Application.targetFrameRate = targetFrameRate;
         InitializeManagers();
+
+        if (pauseMenu != null) pauseMenu.SetActive(false);
+        if (settingsMenu != null) settingsMenu.SetActive(false);
     }
-    
+
     private void Start()
     {
         LoadAllSettings();
     }
-    
+
     private void Update()
     {
-        // Delega atualização de FPS ao gerenciador apropriado
         if (videoSettings != null)
-        {
             videoSettings.UpdateFPSDisplay();
-        }
     }
-    
+
     private void InitializeManagers()
     {
-        // Cria instância do gerenciador de dados
         dataManager = new SettingsDataManager();
-        
-        // Injeta dependência nos gerenciadores (Dependency Injection)
+
         if (audioSettings != null)
         {
             audioSettings.SetDataManager(dataManager);
             audioSettings.Initialize();
         }
-        
+
         if (videoSettings != null)
         {
             videoSettings.SetDataManager(dataManager);
             videoSettings.Initialize();
         }
     }
-    
+
     private void LoadAllSettings()
     {
-        if (audioSettings != null)
-            audioSettings.LoadSettings();
-            
-        if (videoSettings != null)
-            videoSettings.LoadSettings();
+        audioSettings?.LoadSettings();
+        videoSettings?.LoadSettings();
     }
-    
+
     public void SaveAllSettings()
     {
-        if (audioSettings != null)
-            audioSettings.SaveSettings();
-            
-        if (videoSettings != null)
-            videoSettings.SaveSettings();
-            
-        if (dataManager != null)
-            dataManager.Save();
+        audioSettings?.SaveSettings();
+        videoSettings?.SaveSettings();
+        dataManager?.Save();
     }
+
+    // --- Navegação do Menu Inicial ---
 
     public void OpenPlayMenu()
     {
         ClearPlayer2SelectionFlag();
-        if(playMenu != null) playMenu.SetActive(true);
-        if(exitMenu != null) exitMenu.SetActive(false);
-        if(storeMenu != null) storeMenu.SetActive(false);
+        SetActiveSafe(playMenu, true);
+        SetActiveSafe(exitMenu, false);
+        SetActiveSafe(storeMenu, false);
     }
 
     public void OpenExitMenu()
     {
         ClearPlayer2SelectionFlag();
-        if(exitMenu != null) exitMenu.SetActive(true);
-        if(playMenu != null) playMenu.SetActive(false);
-        if(storeMenu != null) storeMenu.SetActive(false);
+        SetActiveSafe(exitMenu, true);
+        SetActiveSafe(playMenu, false);
+        SetActiveSafe(storeMenu, false);
     }
+
+    public void CloseExitMenu() => SetActiveSafe(exitMenu, false);
 
     public void OpenStoreMenu()
     {
@@ -119,13 +126,14 @@ public class MenuManager : MonoBehaviour
 
     private void ShowStorePanel()
     {
-        if(storeMenu != null) storeMenu.SetActive(true);
-        if(playMenu != null) playMenu.SetActive(false);
-        if(exitMenu != null) exitMenu.SetActive(false);
+        SetActiveSafe(storeMenu, true);
+        SetActiveSafe(playMenu, false);
+        SetActiveSafe(exitMenu, false);
 
-        SimpleStoreManager store = FindFirstObjectByType<SimpleStoreManager>();
-        if (store != null)
-            store.RefreshAllCharactersUI();
+        if (storeManager == null)
+            storeManager = FindFirstObjectByType<SimpleStoreManager>();
+
+        storeManager?.RefreshAllCharactersUI();
     }
 
     private void ClearPlayer2SelectionFlag()
@@ -137,17 +145,56 @@ public class MenuManager : MonoBehaviour
         }
     }
 
-    public void CloseExitMenu()
+    // --- Menu de Pausa Unificado ---
+
+    public void PauseGame()
     {
-        if(exitMenu != null) exitMenu.SetActive(false);
+        isPaused = true;
+        Time.timeScale = 0f;
+
+        SetActiveSafe(pauseButton, false);
+        SetActiveSafe(UI_Gameplay, false);
+        SetActiveSafe(settingsMenu, false);
+        SetActiveSafe(pauseMenu, true);
+
+        PlayMenuMusic();
     }
+
+    public void ResumeGame()
+    {
+        isPaused = false;
+        Time.timeScale = 1f;
+
+        SetActiveSafe(pauseMenu, false);
+        SetActiveSafe(settingsMenu, false);
+        SetActiveSafe(pauseButton, true);
+        SetActiveSafe(UI_Gameplay, true);
+
+        PlayGameplayMusic();
+    }
+
+    /// <summary>
+    /// Compatibilidade com botões antigos: true = retoma gameplay, false = pausa.
+    /// </summary>
+    public void ShowPauseButton(bool state)
+    {
+        if (state) ResumeGame();
+        else PauseGame();
+    }
+
+    // --- Configurações Compartilhadas (Menu Inicial e Pausa) ---
 
     public void OpenSettings()
     {
         ClearPlayer2SelectionFlag();
-        if(mainMenu != null) mainMenu.SetActive(false);
-        if(settingsMenu != null) settingsMenu.SetActive(true);
-        CloseAllMenus();
+
+        if (isPaused)
+            SetActiveSafe(pauseMenu, false);
+        else
+            SetActiveSafe(mainMenu, false);
+
+        CloseAllSubmenus();
+        SetActiveSafe(settingsMenu, true);
 
         OpenPanel(audioPanel);
         PressButton(buttonAudioPressed);
@@ -155,97 +202,88 @@ public class MenuManager : MonoBehaviour
 
     public void CloseSettings()
     {
-        if(settingsMenu != null) settingsMenu.SetActive(false);
-        if(mainMenu != null) mainMenu.SetActive(true);
-    }
+        SaveAllSettings();
+        SetActiveSafe(settingsMenu, false);
 
-    private void CloseAllMenus()
-    {
-        if(playMenu != null) playMenu.SetActive(false);
-        if(exitMenu != null) exitMenu.SetActive(false);
-        if(storeMenu != null) storeMenu.SetActive(false);
+        if (isPaused)
+            SetActiveSafe(pauseMenu, true);
+        else
+            SetActiveSafe(mainMenu, true);
     }
 
     public void OpenPanel(GameObject panel)
     {
-        TogglePanelsVisibility(false);
-
-        if(panel != null) panel.SetActive(true);
+        SetActiveSafe(audioPanel, false);
+        SetActiveSafe(videoPanel, false);
+        SetActiveSafe(creditsPanel, false);
+        SetActiveSafe(panel, true);
     }
 
-    public void ClosePanel(GameObject panel)
-    {
-        if(panel != null) panel.SetActive(false);
-    }
+    public void ClosePanel(GameObject panel) => SetActiveSafe(panel, false);
 
     public void PressButton(GameObject button)
     {
-        ToggleButtonsVisibility(false);
-
-        if(button != null) button.SetActive(true);
+        SetActiveSafe(buttonAudioPressed, false);
+        SetActiveSafe(buttonVideoPressed, false);
+        SetActiveSafe(buttonCreditsPressed, false);
+        SetActiveSafe(button, true);
     }
 
-    public void ShowPauseButton(bool state)
+    private void CloseAllSubmenus()
     {
-        if(pauseButton != null) pauseButton.SetActive(state);
-        if(UI_Gameplay != null) UI_Gameplay.SetActive(state);
-        Time.timeScale = state ? 1 : 0;
+        SetActiveSafe(playMenu, false);
+        SetActiveSafe(exitMenu, false);
+        SetActiveSafe(storeMenu, false);
     }
 
-    private void TogglePanelsVisibility(bool state)
-    {
-        if(audioPanel != null) audioPanel.SetActive(state);
-        if(videoPanel != null) videoPanel.SetActive(state);
-        if(creditsPanel != null) creditsPanel.SetActive(state);
-    }
-
-    private void ToggleButtonsVisibility(bool state)
-    {
-        if(buttonAudioPressed != null) buttonAudioPressed.SetActive(state);
-        if(buttonVideoPressed != null) buttonVideoPressed.SetActive(state);
-        if(buttonCreditsPressed != null) buttonCreditsPressed.SetActive(state);
-    }
-
-    public void ExitGame()
-    {
-        Application.Quit();
-    }
+    // --- Áudio e Fluxo ---
 
     public void PlayMenuMusic()
     {
-        if(audioSourceBackground != null && audioClipMenu != null)
-        {
-            audioSourceBackground.clip = audioClipMenu;
-            audioSourceBackground.Play();
-        }
-        
-        // Delega ao AudioSettingsManager
-        if (audioSettings != null)
-        {
-            audioSettings.MuteGameplaySounds();
-        }
+        PlayBackgroundClip(audioClipMenu);
+        audioSettings?.MuteGameplaySounds();
     }
 
     public void PlayGameplayMusic()
     {
-        if(audioSourceBackground != null && audioClipGameplay != null)
-        {
-            audioSourceBackground.clip = audioClipGameplay;
-            audioSourceBackground.Play();
-        }
-        
-        // Delega ao AudioSettingsManager
-        if (audioSettings != null)
-        {
-            audioSettings.UnmuteGameplaySounds();
-        }
+        PlayBackgroundClip(audioClipGameplay);
+        audioSettings?.UnmuteGameplaySounds();
+    }
+
+    private void PlayBackgroundClip(AudioClip clip)
+    {
+        if (audioSourceBackground == null || clip == null) return;
+        if (audioSourceBackground.clip == clip && audioSourceBackground.isPlaying) return;
+
+        audioSourceBackground.clip = clip;
+        audioSourceBackground.Play();
+    }
+
+    public void RestartMatch()
+    {
+        isPaused = false;
+        Time.timeScale = 1f;
+        if (GameFlowManager.Instance != null)
+            GameFlowManager.Instance.RestartCurrentMatch();
+        else
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    public void ReturnToMainMenu()
+    {
+        isPaused = false;
+        Time.timeScale = 1f;
+        if (GameFlowManager.Instance != null)
+            GameFlowManager.Instance.ReturnToMenu();
+        else
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public void LoadScene(string sceneName)
     {
+        isPaused = false;
         Time.timeScale = 1f;
 
-        // Na cena unificada (Game.unity), intercepta Return ("Menu") e Try Again ("Single Player"/"Multiplayer")
         if (GameFlowManager.Instance != null)
         {
             if (sceneName == "Menu")
@@ -261,6 +299,13 @@ public class MenuManager : MonoBehaviour
             }
         }
 
-        UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
+        SceneManager.LoadScene(sceneName);
+    }
+
+    public void ExitGame() => Application.Quit();
+
+    private static void SetActiveSafe(GameObject go, bool state)
+    {
+        if (go != null) go.SetActive(state);
     }
 }
