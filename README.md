@@ -1,6 +1,6 @@
 # Bridge of Death: Sobreviva ou Morra Tentando
 
-[![Versão](https://img.shields.io/badge/Vers%C3%A3o-3.0-purple.svg)]()
+[![Versão](https://img.shields.io/github/v/release/Luan-Diniz02/Bridge-Of-Death?label=Vers%C3%A3o&color=purple)](https://github.com/Luan-Diniz02/Bridge-Of-Death/releases)
 [![Unity](https://img.shields.io/badge/Unity-6000.3.25f1-lightgrey.svg)](https://unity.com/)
 [![C#](https://img.shields.io/badge/C%23-Programming-blue.svg)](https://docs.microsoft.com/en-us/dotnet/csharp/)
 [![URP](https://img.shields.io/badge/Render%20Pipeline-URP-orange.svg)](https://unity.com/srp/universal-render-pipeline)
@@ -66,10 +66,10 @@
 
 ### Stack
 * **Unity (`6000.3.25f1`) + C#:** engine principal e lógica de gameplay.
-* **URP (Universal Render Pipeline):** renderização 3D com SRP Batcher, GPU Instancing e shader customizado de crossfade de Cubemap (`SkyboxBlendedCubemap.shader`).
-* **Unity Input System & Cinemachine:** controles simultâneos em teclado/gamepad e câmeras independentes via `OutputChannels` no Split-Screen.
-* **TextMeshPro, UGUI & AudioMixer:** interface responsiva, atualização de HUD sem alocação (`SetText`) e mixagem separada de música e SFX.
-* **Unity Test Framework (EditMode):** validação automatizada de regras de partida, persistência de recordes, *Floating Origin*, ciclo climático e navegabilidade dos padrões.
+* **URP (Universal Render Pipeline):** pipeline de renderização 3D e shaders customizados.
+* **Unity Input System & Cinemachine:** gestão de controles (teclado/gamepad) e câmeras para Single Player e Split-Screen.
+* **TextMeshPro, UGUI & AudioMixer:** interface de menus/HUD e mixagem de áudio.
+* **Unity Test Framework (EditMode):** execução de testes unitários automatizados.
 * **Pipeline de Assets:** personagens modelados com Meshy AI / Tripo 3D, otimizados no Blender (`18k–21k` triângulos) e animados via Mixamo.
 
 ### Decisões de Engenharia
