@@ -6,8 +6,6 @@
 [![URP](https://img.shields.io/badge/Render%20Pipeline-URP-orange.svg)](https://unity.com/srp/universal-render-pipeline)
 [![Plataforma](https://img.shields.io/badge/Plataforma-Windows%20%7C%20Linux-green.svg)]()
 
-> [Apresentação visual do projeto (Gamma)](https://gamma.app/docs/Bridge-of-Death-Sobreviva-ou-Morra-Tentando-8j71j6iu8nrmypj)
-
 <p align="center">
   <img src="docs/gif/gameplay.gif" alt="Gameplay de Bridge of Death" width="760" />
 </p>
