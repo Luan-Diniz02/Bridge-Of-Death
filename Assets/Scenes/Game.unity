@@ -1018,6 +1018,8 @@ MonoBehaviour:
   OtherUI:
   - {fileID: 273723806}
   menuManager: {fileID: 4127371628803383895}
+  normalBestColor: {r: 1, g: 1, b: 1, a: 1}
+  newRecordColor: {r: 1, g: 0.84, b: 0, a: 1}
 --- !u!1 &221751053
 GameObject:
   m_ObjectHideFlags: 0
@@ -4332,7 +4334,7 @@ MonoBehaviour:
   initialChunkOrigin: {x: 0, y: 0, z: 240}
   recycleBehindDistance: 35
   waterTransform: {fileID: 893290943}
-  rainTransform: {fileID: 1435034772}
+  rainTransform: {fileID: 1393390145}
 --- !u!4 &684936604
 Transform:
   m_ObjectHideFlags: 0
@@ -4900,11 +4902,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DynamicWeatherAndTimeManager
   directionalLight: {fileID: 410087040}
-  rainRoot: {fileID: 1710442161}
-  rainAudioSourcesOverride:
-  - {fileID: 1338170523}
-  - {fileID: 1415154896}
-  - {fileID: 2033993494}
+  rainRoot: {fileID: 1393390144}
+  rainAudioSourcesOverride: []
   blendedSkyboxMaterial: {fileID: 2100000, guid: aab706c9dc305a74cb027e7e706cfdc4,
     type: 2}
   metersPerPhase: 750
@@ -8163,12 +8162,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1335847953}
   m_CullTransparentMesh: 1
---- !u!82 &1338170523 stripped
-AudioSource:
-  m_CorrespondingSourceObject: {fileID: 8421661978075706956, guid: 32cd7708d0b1700489c1f9264f130166,
-    type: 3}
-  m_PrefabInstance: {fileID: 409173797}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1339986876 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8248142958751824787, guid: a6fdf8a4748b03b4d9b59f5448a27177,
@@ -8465,12 +8458,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!82 &1415154896 stripped
-AudioSource:
-  m_CorrespondingSourceObject: {fileID: 8421661978075706956, guid: 32cd7708d0b1700489c1f9264f130166,
-    type: 3}
-  m_PrefabInstance: {fileID: 896825627}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1420052337
 GameObject:
   m_ObjectHideFlags: 0
@@ -9638,12 +9625,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2076194574}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1710442161 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8260498309514615797, guid: 32cd7708d0b1700489c1f9264f130166,
-    type: 3}
-  m_PrefabInstance: {fileID: 409173797}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1787687863
 GameObject:
   m_ObjectHideFlags: 0
@@ -10310,12 +10291,6 @@ Transform:
   - {fileID: 95384326}
   m_Father: {fileID: 2071386817}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!82 &2033993494 stripped
-AudioSource:
-  m_CorrespondingSourceObject: {fileID: 8421661978075706956, guid: 32cd7708d0b1700489c1f9264f130166,
-    type: 3}
-  m_PrefabInstance: {fileID: 155728146}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2036127433
 GameObject:
   m_ObjectHideFlags: 0
@@ -22888,6 +22863,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2829266103354043545, guid: 311dde202fd9f924f90e444bad0a8bd4,
+        type: 3}
+      propertyPath: price
+      value: 1000
+      objectReference: {fileID: 0}
     - target: {fileID: 4129734332645098238, guid: 311dde202fd9f924f90e444bad0a8bd4,
         type: 3}
       propertyPath: m_AnchorMax.y
@@ -22912,6 +22892,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -221.44998
+      objectReference: {fileID: 0}
+    - target: {fileID: 4681455501493945107, guid: 311dde202fd9f924f90e444bad0a8bd4,
+        type: 3}
+      propertyPath: price
+      value: 5000
+      objectReference: {fileID: 0}
+    - target: {fileID: 6043067749234766752, guid: 311dde202fd9f924f90e444bad0a8bd4,
+        type: 3}
+      propertyPath: price
+      value: 1000
       objectReference: {fileID: 0}
     - target: {fileID: 6444800100976641880, guid: 311dde202fd9f924f90e444bad0a8bd4,
         type: 3}

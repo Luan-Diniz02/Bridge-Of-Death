@@ -166,7 +166,7 @@ MonoBehaviour:
   collectSound: {fileID: 8300000, guid: 0c008ee3ee72a4362a35be25fa5de043, type: 3}
   coinComboStartPitch: 0.95
   coinComboPitchStep: 0.05
-  coinComboMaxPitch: 1.35
+  coinComboMaxPitch: 1.15
   coinComboWindow: 0.7
   onCollect:
     m_PersistentCalls:
