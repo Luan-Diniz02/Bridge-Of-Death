@@ -20,7 +20,9 @@ public class VideoSettingsManager : MonoBehaviour, ISettingsManager
     private Resolution[] resolutions;
     private bool isFullscreen = true;
     private bool showFPS = false;
-    private float deltaTime = 0.0f;
+    private float fpsElapsedTime = 0f;
+    private int fpsFrameCount = 0;
+    private const float fpsPollingInterval = 0.5f;
     
     public void SetDataManager(SettingsDataManager manager)
     {
@@ -76,13 +78,21 @@ public class VideoSettingsManager : MonoBehaviour, ISettingsManager
     }
     
     public void UpdateFPSDisplay()
+{
+    if (!showFPS || fpsText == null) return;
+
+    fpsElapsedTime += Time.unscaledDeltaTime;
+    fpsFrameCount++;
+
+    if (fpsElapsedTime >= fpsPollingInterval)
     {
-        if (!showFPS || fpsText == null) return;
-        
-        deltaTime += (Time.unscaledDeltaTime - deltaTime) * 0.1f;
-        float fps = 1.0f / deltaTime;
-        fpsText.text = Mathf.Ceil(fps).ToString() + " FPS";
+        int fps = Mathf.RoundToInt(fpsFrameCount / fpsElapsedTime);
+        fpsText.SetText("{0} FPS", fps);
+
+        fpsElapsedTime = 0f;
+        fpsFrameCount = 0;
     }
+}
     
     private void InitializeResolutions()
     {
