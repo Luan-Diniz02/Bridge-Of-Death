@@ -3,10 +3,33 @@ using UnityEngine;
 
 public class EndlessModeTests
 {
+    private const string BestDistanceKey = "Endless_BestDistance";
+    private const string BestScoreKey = "Endless_BestScore";
+
+    private bool hadBestDistance;
+    private float savedBestDistance;
+    private bool hadBestScore;
+    private int savedBestScore;
+
+    [SetUp]
+    public void SetUp()
+    {
+        hadBestDistance = PlayerPrefs.HasKey(BestDistanceKey);
+        savedBestDistance = PlayerPrefs.GetFloat(BestDistanceKey, 0f);
+        hadBestScore = PlayerPrefs.HasKey(BestScoreKey);
+        savedBestScore = PlayerPrefs.GetInt(BestScoreKey, 0);
+    }
+
     [TearDown]
     public void TearDown()
     {
-        HighScoreManager.ResetRecords();
+        if (hadBestDistance) PlayerPrefs.SetFloat(BestDistanceKey, savedBestDistance);
+        else PlayerPrefs.DeleteKey(BestDistanceKey);
+
+        if (hadBestScore) PlayerPrefs.SetInt(BestScoreKey, savedBestScore);
+        else PlayerPrefs.DeleteKey(BestScoreKey);
+
+        PlayerPrefs.Save();
     }
 
     [Test]

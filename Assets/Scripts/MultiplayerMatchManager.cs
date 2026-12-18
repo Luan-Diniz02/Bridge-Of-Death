@@ -26,17 +26,13 @@ public class MultiplayerMatchManager : MonoBehaviour
     [Header("Estatísticas Player 1")]
     [SerializeField] private TextMeshProUGUI p1HeaderText;
     [SerializeField] private TextMeshProUGUI p1DistanceText;
-    [SerializeField] private TextMeshProUGUI p1CoinsText;
     [SerializeField] private TextMeshProUGUI p1EnemiesText;
-    [SerializeField] private TextMeshProUGUI p1LivesText;
     [SerializeField] private TextMeshProUGUI p1TotalRewardText;
 
     [Header("Estatísticas Player 2")]
     [SerializeField] private TextMeshProUGUI p2HeaderText;
     [SerializeField] private TextMeshProUGUI p2DistanceText;
-    [SerializeField] private TextMeshProUGUI p2CoinsText;
     [SerializeField] private TextMeshProUGUI p2EnemiesText;
-    [SerializeField] private TextMeshProUGUI p2LivesText;
     [SerializeField] private TextMeshProUGUI p2TotalRewardText;
 
     [Header("Estilo e Configurações")]
@@ -389,7 +385,7 @@ public class MultiplayerMatchManager : MonoBehaviour
                 totalRewardToSave += reward1;
 
             ApplyHeaderStyle(p1HeaderText, players[0], winnerIndex == 0);
-            FillPlayerStatsUI(players[0], reward1, p1DistanceText, p1CoinsText, p1EnemiesText, p1LivesText, p1TotalRewardText);
+            FillPlayerStatsUI(players[0], reward1, p1DistanceText, p1EnemiesText,  p1TotalRewardText);
         }
 
         if (players.Count > 1 && players[1] != null)
@@ -399,7 +395,7 @@ public class MultiplayerMatchManager : MonoBehaviour
                 totalRewardToSave += reward2;
 
             ApplyHeaderStyle(p2HeaderText, players[1], winnerIndex == 1);
-            FillPlayerStatsUI(players[1], reward2, p2DistanceText, p2CoinsText, p2EnemiesText, p2LivesText, p2TotalRewardText);
+            FillPlayerStatsUI(players[1], reward2, p2DistanceText, p2EnemiesText,  p2TotalRewardText);
         }
 
         if (CurrencyManager.Instance != null && totalRewardToSave > 0)
@@ -420,12 +416,12 @@ public class MultiplayerMatchManager : MonoBehaviour
         string baseLabel = $"Player {player.PlayerIndex + 1}";
         if (isWinner)
         {
-            headerText.text = $"{baseLabel} (WINNER)";
+            headerText.text = $"{baseLabel}";
             headerText.color = winnerHeaderColor;
         }
         else if (player.IsDead)
         {
-            headerText.text = $"{baseLabel} (DEAD)";
+            headerText.text = $"{baseLabel}";
             headerText.color = eliminatedHeaderColor;
         }
         else
@@ -446,15 +442,11 @@ public class MultiplayerMatchManager : MonoBehaviour
         PlayerController player,
         int reward,
         TextMeshProUGUI distText,
-        TextMeshProUGUI coinsText,
         TextMeshProUGUI enemiesText,
-        TextMeshProUGUI livesText,
         TextMeshProUGUI rewardText)
     {
         if (distText != null) distText.text = $"{player.DistanceTravelled:F1} m";
-        if (coinsText != null) coinsText.text = player.CoinsCollected.ToString();
         if (enemiesText != null) enemiesText.text = player.EnemiesDefeated.ToString();
-        if (livesText != null) livesText.text = Mathf.Max(0, player.GetCurrentHealth()).ToString();
         if (rewardText != null) rewardText.text = reward.ToString();
     }
 }

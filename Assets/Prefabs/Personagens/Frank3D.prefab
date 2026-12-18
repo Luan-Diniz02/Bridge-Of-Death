@@ -182,7 +182,7 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 1.72
+  m_Height: 2
   m_Radius: 0.3
   m_SlopeLimit: 45
   m_StepOffset: 0.3
@@ -404,6 +404,11 @@ MonoBehaviour:
   jumpForce: 5
   gravity: 10
   allowMovement: 1
+  slideDuration: 0.75
+  slideHeightMultiplier: 0.45
+  jumpBufferDuration: 0.15
+  coyoteTimeDuration: 0.08
+  inputAxisDeadzone: 0.5
   maxHealth: 4
   currentHealth: 0
   dead: 0
@@ -414,3 +419,7 @@ MonoBehaviour:
       m_Calls: []
   speedIncreaseAmount: 0.1
   speedIncreaseInterval: 1
+  maxSpeed: 16
+  minFootstepPitch: 0.95
+  maxFootstepPitch: 1.25
+  speedBoostFootstepPitch: 1.35
